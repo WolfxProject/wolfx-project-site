@@ -138,8 +138,6 @@ export async function checkStaticDelivery(base, server) {
     ['/zh/mc/_payload.json', /application\/json/],
     ['/ja/mc/rules/_payload.json', /application\/json/],
     ['/en/mc/vote/_payload.json', /application\/json/],
-    ['/geiger/ui.css', /text\/css/],
-    ['/geiger/main.js', /(?:application|text)\/javascript/],
   ]
   for (const [path, type] of assets) {
     const response = await request(path, 200, { method: 'HEAD' })
@@ -148,14 +146,10 @@ export async function checkStaticDelivery(base, server) {
     checkRevalidation(response, path)
   }
 
-  for (const path of ['/mc/rules', '/en', '/zh', '/ipleak.html', '/geiger', '/geiger/', '/geiger/index.html']) {
+  for (const path of ['/mc/rules', '/en', '/zh', '/legal/privacy']) {
     const html = await request(`${path}?source=delivery`)
     const body = await html.text()
     expect(/text\/html/.test(html.headers.get('content-type')) && /<html[\s>]/i.test(body), `${path}: expected HTML`)
-    if (path.startsWith('/geiger'))
-      expect(body.includes('/geiger/main.js'), `${path}: expected the station dashboard`)
-    if (path === '/ipleak.html')
-      expect(body.includes('RTCPeerConnection'), `${path}: expected the network diagnostic tool`)
     const head = await request(path, 200, { method: 'HEAD' })
     const etag = head.headers.get('etag')
     expect(etag && head.headers.get('content-type') === html.headers.get('content-type') && await head.text() === '', `HEAD ${path}: incorrect entity headers or body`)
@@ -169,7 +163,7 @@ export async function checkStaticDelivery(base, server) {
     ...['', '/zh', '/en'].flatMap(prefix => ['', '/', '.html', '/index', '/index/', '/index.html', '/_payload.json'].map(suffix => `${prefix}/docs/seisjs-api${suffix}`)),
     '/apidoc', '/apidoc.html', '/wsapi', '/seisapi.html', '/privacy_policy', '/privacy_policy.html', '/tos.html', '/donate.html',
     '/mc/rules.html', '/mc/join.html', '/mc/vote.html', '/mc/index.html', '/_headers', '/200', '/404', '/404.html',
-    '/ipleak', '/ipleak/', '/en/index', '/404/index', '/nonexistent-path', '/_nuxt/missing-bundle.js',
+    '/en/index', '/404/index', '/nonexistent-path', '/_nuxt/missing-bundle.js',
   ]) {
     const response = await request(`${path}?source=delivery`, 404)
     const html = await response.text()
@@ -187,8 +181,7 @@ export async function checkStaticDelivery(base, server) {
   }
 
   for (const [method, path, status] of [
-    ['POST', '/en', 405], ['POST', '/en/', 405], ['POST', '/ipleak.html', 405], ['OPTIONS', '/images/logo.png', 405],
-    ['POST', '/ipleak', 404], ['POST', '/donate.html', 404],
+    ['POST', '/en', 405], ['POST', '/en/', 405], ['OPTIONS', '/images/logo.png', 405], ['POST', '/donate.html', 404],
   ]) {
     const response = await request(path, status, { method })
     if (status === 405)
@@ -206,5 +199,5 @@ export async function checkStaticDelivery(base, server) {
   if (failures.length)
     throw new Error(`${server}:\n${failures.map(message => `FAIL ${message}`).join('\n')}`)
 
-  console.log(`PASS ${server}: ${pages.length} page routes, standalone tools, assets, query strings, conditional GET, HEAD, cache policies, and 404s.`)
+  console.log(`PASS ${server}: ${pages.length} page routes, assets, query strings, conditional GET, HEAD, cache policies, and 404s.`)
 }

@@ -32,7 +32,7 @@ export const httpApis = {
   },
   'jma_eqlist.json': {
     fields: { string: 'type Title EventID time time_full location magnitude shindo max_lpgm depth latitude longitude info md5', object: 'No(1~50)' },
-    values: { max_lpgm: ['0', '4', 'VXSE62', 'MaxLgInt'] },
+    values: { max_lpgm: ['0', '4', ''] },
   },
   'jma_earthquake_detail.json': {
     fields: {

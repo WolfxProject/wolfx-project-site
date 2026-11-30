@@ -95,6 +95,18 @@ test('message tables and identically named CENC keys are validated in their own 
   assert.throws(() => audit(http, cenc([discriminator, ['type', '`NoN` can be `automatic` (string)']]), contract), /missing reviewed/)
 })
 
+test('the earthquake list distinguishes the observed range from an empty string', () => {
+  const apis = { 'jma_eqlist.json': { fields: { string: 'max_lpgm' }, values: { max_lpgm: ['0', '4', ''] } } }
+  const check = (description, locale = 'en') => audit(http, reference('jma_eqlist.json', fieldTable([['max_lpgm', description]])), { apis, locale })
+  check('0〜4、未取得は空文字列（文字列型）', 'ja')
+  check('0～4，无观测时为空字符串（字符串型）', 'zh')
+  check('0 to 4, or an empty string (string)')
+  check('0 to 4, or `""` (string)')
+  assert.throws(() => check('0 to 4 (string)'), /missing empty string/)
+  assert.throws(() => check('1 to 4 or an empty string (string)'), /missing 0/)
+  assert.throws(() => check('0 to 3 or an empty string (string)'), /missing 4/)
+})
+
 test('cross-references, ordinary tables, multiple query examples and MDC coexist with checked declarations', () => {
   const apis = { 'lookup.php': { fields: { string: 'ip' }, parameters: { ip: 'address' } }, 'clock.php': {} }
   function guide({ method = 'GET', parameter = 'ip', extra = '' } = {}) {

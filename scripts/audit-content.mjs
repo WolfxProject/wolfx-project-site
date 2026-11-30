@@ -130,6 +130,10 @@ function checkFields(tables, schema, values = {}, scope = '') {
   for (const [field, tokens] of Object.entries(values)) {
     const row = actual.get(field)
     for (const token of tokens) {
+      if (token === '') {
+        assert(/""|空文字列|空字符串|\bempty string\b/iu.test(row.description), `${scope}.${field}: missing empty string`)
+        continue
+      }
       const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
       assert(new RegExp(`(?<![a-zA-Z0-9_])${escaped}(?![a-zA-Z0-9_])`).test(row.description), `${scope}.${field}: missing ${token}`)
     }

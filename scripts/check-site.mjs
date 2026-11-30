@@ -305,9 +305,11 @@ for (const locale of ['ja', 'zh', 'en']) {
   const projects = await fs.readFile(path.join(root, `content/${locale}/projects.md`), 'utf8')
   if (/Wolfx Survival|WolfxMC|href="\/(?:zh\/|en\/)?mc"/.test(projects))
     fail(`${locale}: Projects must not promote WolfxMC`)
-  const privacy = await fs.readFile(path.join(root, `content/${locale}/legal/privacy.md`), 'utf8')
-  if (!privacy.includes('mcapi.us'))
-    fail(`${locale}: privacy policy is missing the direct mcapi.us disclosure`)
+  for (const document of ['privacy', 'terms']) {
+    const policy = await fs.readFile(path.join(root, `content/${locale}/legal/${document}.md`), 'utf8')
+    if (/WolfxMC|Wolfx Survival|Minecraft|mcapi\.us|ACG\.kr|YOURLS/i.test(policy))
+      fail(`${locale}: legal/${document} mentions a service outside its scope`)
+  }
 }
 
 const sourceIndexFile = path.join(root, 'public/search-index.json')

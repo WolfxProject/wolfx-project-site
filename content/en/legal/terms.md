@@ -3,10 +3,10 @@ title: "Wolfx Project Terms of Service"
 description: "Terms governing use of services provided by Wolfx Project."
 locale: en
 layout: legal
-updated: 2026-11-14
+updated: 2026-11-30
 source: tos_en.html
 ---
-These Terms apply to the websites, APIs, WebSocket services, SeisJS, network diagnostics, and other services of Wolfx Project (the “Project”). By using these services, you agree to these Terms. See the [Privacy Policy](/en/legal/privacy) for information handling practices.
+Wolfx Project (the “Project”) provides its main website, public APIs, WebSocket services, SeisJS, and services for distributing and displaying earthquake and tsunami information under these Terms. By using these services, you agree to these Terms. See the [Privacy Policy](/en/legal/privacy) for information handling practices.
 
 ## 1. Using the Services
 
@@ -24,7 +24,7 @@ Existing valid individual permissions remain effective within their scope and co
 
 Wolfx Project is an independent, unofficial project. It is not affiliated with and does not represent government, meteorological, or earthquake authorities. References to data sources do not imply official partnership or endorsement.
 
-Earthquake information may be delayed, incorrect, or missing. The services do not replace official warnings or evacuation information. Check the latest information from official authorities and do not rely on these services as the sole source for decisions involving life or safety.
+Earthquake and tsunami information may be delayed, incorrect, or missing. The services do not replace official warnings or evacuation information. Check the latest information from official authorities and do not rely on these services as the sole source for decisions involving life or safety.
 
 ## 4. Protecting the Services
 
@@ -55,5 +55,3 @@ These Terms are governed by Japanese law. The Japanese version is authoritative;
 These Terms apply from publication unless a separate effective date is specified. Updates and their effective dates will be published, and significant changes will be highlighted through reasonable means. Stating a revision date alone does not apply the Terms retroactively to past use.
 
 For questions or inquiries, please contact [contact@wolfx.jp](mailto:contact@wolfx.jp).
-
-Last revised: November 14, 2026
