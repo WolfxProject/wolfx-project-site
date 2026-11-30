@@ -3,7 +3,7 @@ title: "Wolfx Open API reference"
 description: "HTTP endpoints and response fields for earthquake reports, early warnings, tsunami bulletins, and weather data. Selected feeds also support WebSocket subscriptions."
 locale: en
 layout: docs
-updated: 2026-11-25
+updated: 2026-11-30
 source: apidoc_en.html
 ---
 ## Wolfx Open API Usage Guidelines
@@ -110,13 +110,12 @@ wss://ws-api.wolfx.jp/jma_eqlist
 | `location` | Hypocenter area; 震源 調査中 when unknown (String) |
 | `magnitude` | Magnitude, including 不明 and existing compatibility representations (String) |
 | `shindo` | Maximum intensity, retaining official strings such as `5-`, `5+`, and 不明 (String) |
+| `max_lpgm` | Maximum long-period ground motion class, expressed as a string from `0` to `4`. `0` represents an observation explicitly reported by JMA. An empty string indicates that no valid observation is available (including missing or cancelled observations) or that the slot is unused (String) |
 | `depth` | Depth, such as `30km` (String) |
 | `latitude` | Latitude with one decimal place (String) |
 | `longitude` | Longitude with one decimal place (String) |
 | `info` | That event’s official ForecastComment/Text, including tsunami outlooks; retained and progressively recovered for every entry. Empty when not yet obtained or not provided officially (String) |
 | `md5` | Root update identifier: the existing implementation hashes compact UTF-8 JSON bytes for all `No1`–`No50` in their actual key order, excluding `md5` itself (String) |
-
-Fields from `Title` through `info` belong to each `NoN`. Neither `time` nor `time_full` is publication time: they normally represent origin time but may use detection time for an intensity-only report under the legacy contract. The list has no separate publication-time field; use the detail API’s `reports[].time` for official report times. Unknown coordinates, intensity, and magnitude retain legacy representations; `0km` and `0.0` do not always mean measured zero. Later recovery or correction of `info` alone can change MD5.
 
 ## JMA Earthquake Detail JSON API
 

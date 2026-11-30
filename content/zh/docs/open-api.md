@@ -3,7 +3,7 @@ title: "Wolfx Open API 使用指南"
 description: "通过 HTTP GET 查询地震、海啸、气象等数据。支持推送的数据源也可通过 WebSocket 订阅。"
 locale: zh
 layout: docs
-updated: 2026-11-25
+updated: 2026-11-30
 source: apidoc_zh.html
 ---
 ## Wolfx Open API 使用须知
@@ -110,13 +110,12 @@ wss://ws-api.wolfx.jp/jma_eqlist
 | `location` | 震源所在地区，未知时为 `震源 調査中`（字符串型） |
 | `magnitude` | 震级，含“不明”等既有兼容表示（字符串型） |
 | `shindo` | 最大震度，保留 `5-`、`5+`、“不明”等官方表示（字符串型） |
+| `max_lpgm` | 最大长周期地震动阶级，取值为字符串 `0`～`4`，其中 `0` 为气象厅明确提供的观测值。无有效观测（含观测取消）或条目未使用时为空字符串（字符串型） |
 | `depth` | 深度，如 `30km`（字符串型） |
 | `latitude` | 保留一位小数的纬度（字符串型） |
 | `longitude` | 保留一位小数的经度（字符串型） |
 | `info` | 各事件自身的官方 ForecastComment/Text，包含海啸展望等；所有条目均可保留并补全。尚未取得或官方没有说明时为空字符串（字符串型） |
 | `md5` | 顶层更新标识。既有实现按实际键顺序将全部 `No1`～`No50` 紧凑序列化为 UTF-8 JSON，对其字节计算 MD5，不含自身（字符串型） |
-
-表中从 `Title` 到 `info` 的字段均位于各 `NoN` 对象内。`time`、`time_full` 不是发布时间：通常表示发震时间，仅有震度速报时可能按兼容规则使用检测时间。列表未公开独立发布时间字段；各报告发布时间请查详情 API 的 `reports[].time`。位置、震度、震级等未知值使用既有兼容表示，不能把 `0km`、`0.0` 等一律视为实测零值。后续仅补全或订正 `info` 也会改变 MD5。
 
 ## JMA 地震详情 JSON API
 

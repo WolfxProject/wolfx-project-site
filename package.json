@@ -32,7 +32,7 @@
     "cf:deploy": "pnpm typecheck && pnpm lint && pnpm content:audit && pnpm generate && pnpm check && wrangler deploy --config wrangler.jsonc"
   },
   "dependencies": {
-    "@iconify-json/lucide": "^1.2.160",
+    "@iconify-json/lucide": "^1.2.161",
     "@nuxt/content": "^3.17.0",
     "@nuxt/ui": "^4.13.1",
     "@nuxtjs/i18n": "^10.7.0",
@@ -48,7 +48,7 @@
     "@types/node": "^26.6.11",
     "better-sqlite3": "^13.2.0",
     "debug": "^4.4.3",
-    "eslint": "^10.15.0",
+    "eslint": "^10.16.0",
     "extend": "^3.0.2",
     "oxc-parser": "^0.160.0",
     "parse5": "^8.1.1",
@@ -66,6 +66,6 @@
     "unist-util-visit": "^5.2.0",
     "unplugin": "^3.7.0",
     "vue-tsc": "^3.3.14",
-    "wrangler": "4.168.0"
+    "wrangler": "4.169.0"
   }
 }
