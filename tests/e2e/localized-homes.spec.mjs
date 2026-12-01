@@ -74,6 +74,47 @@ test('localized home survives direct entry, reload, language switching and histo
   expect(problems).toEqual([])
 })
 
+test('home and Projects render the current service cards in order without external requests', async ({ page, baseURL }) => {
+  test.setTimeout(60_000)
+  const origin = new URL(baseURL).origin
+  const externalRequests = []
+  await page.route('**/*', (route) => {
+    const url = new URL(route.request().url())
+    if (url.origin === origin)
+      return route.continue()
+    externalRequests.push(url.href)
+    return route.abort()
+  })
+
+  for (const [prefix, statusTitle] of [['', 'サービスの稼働状況'], ['/zh', '服务状态'], ['/en', 'Service Status']]) {
+    for (const [path, lastTitle, lastLink] of [
+      [`${prefix}/`, statusTitle, 'https://status.wolfx.jp'],
+      [`${prefix}/projects`, 'GitHub', 'https://github.com/WolfxProject'],
+    ]) {
+      expect((await page.goto(path, { waitUntil: 'networkidle' }))?.ok(), path).toBeTruthy()
+      const cards = page.locator('.project-grid .project-card')
+      await expect(cards.locator('.project-card__title'), path).toHaveText([
+        'Wolfx Open API', 'Wolfx SeisJS', 'Seismic Stations Viewer', lastTitle,
+      ])
+      const links = [`${prefix}/docs/open-api`, 'https://seis.wolfx.jp/', 'https://ssv.wolfx.jp', lastLink]
+      for (const [index, href] of links.entries())
+        await expect(cards.nth(index).locator('a'), path).toHaveAttribute('href', href)
+
+      const images = cards.locator('img')
+      const filenames = ['API.webp', 'seisJS.webp', 'SSV.webp']
+      await expect(images, path).toHaveCount(filenames.length)
+      for (const [index, filename] of filenames.entries()) {
+        const img = images.nth(index)
+        await expect(img, path).toHaveAttribute('src', `/images/cards/${filename}`)
+        await img.scrollIntoViewIfNeeded()
+        await expect.poll(() => img.evaluate(element => element.naturalWidth), { message: `${path}: ${filename}` }).toBeGreaterThan(0)
+      }
+    }
+  }
+
+  expect(externalRequests).toEqual([])
+})
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
 

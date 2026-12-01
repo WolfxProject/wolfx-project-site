@@ -168,6 +168,8 @@ test('header, hero, and breakpoint geometry stay stable across the device matrix
 test('mobile navigation and search trap interaction inside the visual viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/docs/open-api', { waitUntil: 'networkidle' })
+  await expect(page.locator('.language-select:not([inert]) select')).toBeEnabled()
+  await expect(page).toHaveURL(/\/docs\/open-api$/)
 
   const menuButton = page.locator('.mobile-menu-button')
   await menuButton.click()

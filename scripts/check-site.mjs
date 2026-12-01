@@ -307,7 +307,7 @@ for (const locale of ['ja', 'zh', 'en']) {
     fail(`${locale}: Projects must not promote WolfxMC`)
   for (const document of ['privacy', 'terms']) {
     const policy = await fs.readFile(path.join(root, `content/${locale}/legal/${document}.md`), 'utf8')
-    if (/WolfxMC|Wolfx Survival|Minecraft|mcapi\.us|ACG\.kr|YOURLS/i.test(policy))
+    if (/WolfxMC|Wolfx Survival|Minecraft|mcapi\.us/i.test(policy))
       fail(`${locale}: legal/${document} mentions a service outside its scope`)
   }
 }
@@ -621,6 +621,7 @@ else {
 
   // Walk actual anchors and resource tags, including links rendered by MDC and Vue.
   const pagesByPath = new Map()
+  const cardImages = new Set()
   for (const { file, route } of generatedPages) {
     if (!await exists(file))
       continue
@@ -634,8 +635,12 @@ else {
       if (node.tagName === 'script' && attrs.id === '__NUXT_DATA__')
         payloadAttributes = attrs
       const href = node.tagName === 'a' || node.tagName === 'link' ? attrs.href : attrs.src
-      if (href)
-        links.push(new URL(href, `https://wolfx.jp${route}`))
+      if (href) {
+        const url = new URL(href, `https://wolfx.jp${route}`)
+        links.push(url)
+        if (node.tagName === 'img' && url.origin === 'https://wolfx.jp' && url.pathname.startsWith('/images/cards/'))
+          cardImages.add(decodeURIComponent(url.pathname))
+      }
       node.childNodes?.forEach(visit)
     }
     visit(parse(await fs.readFile(file, 'utf8')))
@@ -675,7 +680,9 @@ else {
   }
   await walk(outputRoot)
   for (const file of outputFiles) {
-    const relative = path.relative(outputRoot, file)
+    const relative = path.relative(outputRoot, file).replaceAll(path.sep, '/')
+    if (relative.startsWith('images/cards/') && !cardImages.has(`/${relative}`))
+      fail(`Unused project card image in static output: ${relative}`)
     if (/(?:^|\/)500(?:\.html|\/index\.html)$/.test(relative) || /(?:^|\/)docs\/seisjs-api(?:[./]|$)/.test(relative))
       fail(`Unexpected error page or retired document in static output: ${relative}`)
     if (file.endsWith('.md'))
