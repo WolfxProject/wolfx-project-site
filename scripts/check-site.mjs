@@ -27,6 +27,7 @@ const routePages = [
   { file: 'donate.md', route: 'donate', layout: 'landing' },
   { file: 'docs/open-api.md', route: 'docs/open-api', layout: 'docs' },
   { file: 'docs/websocket.md', route: 'docs/websocket', layout: 'docs' },
+  { file: 'docs/seisjs-api.md', route: 'docs/seisjs-api', layout: 'docs' },
   { file: 'legal/privacy.md', route: 'legal/privacy', layout: 'legal' },
   { file: 'legal/terms.md', route: 'legal/terms', layout: 'legal' },
 ]
@@ -39,7 +40,6 @@ const wolfxMcPages = wolfxMcRouteFamilies.flatMap(path => [
 ])
 const wolfxMcAlternates = ['zh-CN', 'ja', 'en', 'x-default']
 const retiredRoutes = [
-  '/docs/seisjs-api', '/zh/docs/seisjs-api', '/en/docs/seisjs-api',
   '/apidoc', '/apidoc.html', '/apidoc_zh', '/apidoc_zh.html', '/apidoc_en', '/apidoc_en.html',
   '/wsapi', '/wsapi.html', '/wsapi_ja', '/wsapi_zh', '/wsapi_zh.html', '/wsapi_en', '/wsapi_en.html',
   '/seisapi', '/seisapi.html', '/seisapi_zh', '/seisapi_zh.html', '/seisapi_en', '/seisapi_en.html',
@@ -64,6 +64,7 @@ const requiredEndpoints = [
   'https://api.wolfx.jp/jma_eew.json',
   'wss://ws-api.wolfx.jp/jma_eew',
   'wss://ws-api.wolfx.jp/all_eew',
+  'wss://seisjs.wolfx.jp/all_seis',
 ]
 const apiStatusResources = [
   'https://api.wolfx.jp/ws_clients.json',
@@ -368,6 +369,7 @@ else {
   for (const { locale, prefix } of locales) {
     for (const [route, term] of [
       ['docs/websocket', 'query_jmaeew'],
+      ['docs/seisjs-api', 'PGA_EW'],
       ['docs/open-api', 'https://api.wolfx.jp/jma_eew.json'],
       ['projects', 'Seismic Stations Viewer'],
     ]) {
@@ -412,8 +414,8 @@ else {
     fail('Generated search-index.json differs from public/search-index.json')
   const dump = await fs.readFile(path.join(outputRoot, '__nuxt_content/pages/sql_dump.txt'), 'utf8')
   const contentSql = gunzipSync(Buffer.from(dump, 'base64')).toString('utf8')
-  if (contentSql.includes('docs/seisjs-api'))
-    fail('The browser content database contains the retired guide')
+  if (contentSql.includes('seis_list.json'))
+    fail('The browser content database contains the retired station list API')
   const generatedPages = []
   for (const locale of locales) {
     for (const page of routePages) {
@@ -683,8 +685,8 @@ else {
     const relative = path.relative(outputRoot, file).replaceAll(path.sep, '/')
     if (relative.startsWith('images/cards/') && !cardImages.has(`/${relative}`))
       fail(`Unused project card image in static output: ${relative}`)
-    if (/(?:^|\/)500(?:\.html|\/index\.html)$/.test(relative) || /(?:^|\/)docs\/seisjs-api(?:[./]|$)/.test(relative))
-      fail(`Unexpected error page or retired document in static output: ${relative}`)
+    if (/(?:^|\/)500(?:\.html|\/index\.html)$/.test(relative))
+      fail(`Unexpected error page in static output: ${relative}`)
     if (file.endsWith('.md'))
       fail(`Generated output contains source Markdown: ${relative}`)
     if (!/\.(?:html|json|js|css|xml|txt)$/.test(file))
@@ -692,8 +694,8 @@ else {
     const text = await fs.readFile(file, 'utf8')
     if (file.endsWith('.html') && /<title>500 · Wolfx Project<\/title>/i.test(text))
       fail(`${relative}: generated a server-error document`)
-    if (text.includes('/docs/seisjs-api') || /\\u002Fdocs\\u002Fseisjs-api/i.test(text))
-      fail(`${relative}: contains a retired documentation URL`)
+    if (text.includes('seis_list.json'))
+      fail(`${relative}: contains the retired station list API`)
     if (text.includes(root) || /(?:\/Users\/[^/]+\/[^"'\s]*wolfx|[A-Z]:\\Users\\[^\\]+\\[^"'\s]*wolfx)/i.test(text))
       fail(`${relative}: contains an internal project file path`)
     if (!relative.startsWith('_nuxt/') && /localhost|127\.0\.0\.1:\d{2,5}/i.test(text))

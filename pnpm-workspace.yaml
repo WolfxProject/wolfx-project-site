@@ -6,10 +6,16 @@ allowBuilds:
   vue-demi: true
   workerd: true
 
-# readdir-glob 3 only uses Minimatch's public matching API. Remove when
-# archiver accepts readdir-glob 4 (GHSA-g3hv-75wg-m249).
 overrides:
-  'readdir-glob@3.0.0>minimatch': 11.0.9
+  # Content supports Zod 4 schemas and its legacy adapter accepts a Zod 4 peer.
+  # Remove when Content's own Zod range requires the fix for GHSA-mrhx-c7xc-m3w5.
+  '@nuxt/content@3.17.0>zod': '^4.6.6'
+  # Engine.IO's Node transport uses the ws 8 API, but its ~8.21.0 range misses
+  # GHSA-37g9-w4hg-h9qr. Remove when Engine.IO requires a patched ws.
+  'engine.io-client@6.6.8>ws': '^8.23.0'
+  # readdir-glob 3 uses Minimatch's public matching API. Remove when archiver
+  # accepts readdir-glob 4 and the lockfile selects Minimatch >=11.0.10.
+  'readdir-glob@3.0.0>minimatch': '^11.0.10'
 
 permissions:
   '@nuxtjs/sitemap':

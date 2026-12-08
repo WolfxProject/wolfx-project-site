@@ -7,6 +7,7 @@ import { auditPage } from '../scripts/audit-content.mjs'
 const locales = ['ja', 'zh', 'en']
 const http = 'docs/open-api.md'
 const socket = 'docs/websocket.md'
+const seis = 'docs/seisjs-api.md'
 const api = 'https://api.wolfx.jp/'
 const ws = 'wss://ws-api.wolfx.jp/'
 const channels = { land: 'query_land', sea: 'query_sea' }
@@ -105,6 +106,28 @@ test('the earthquake list distinguishes the observed range from an empty string'
   assert.throws(() => check('0 to 4 (string)'), /missing empty string/)
   assert.throws(() => check('1 to 4 or an empty string (string)'), /missing 0/)
   assert.throws(() => check('0 to 3 or an empty string (string)'), /missing 4/)
+})
+
+test('SeisJS checks velocity units, packet tables and the current endpoint', () => {
+  const stationFields = { number: 'PGA Sva30 Max_Sva30' }
+  const endpoint = 'wss://seisjs.wolfx.jp/all_seis'
+  const numericTime = fields => fields.map(([name, description]) => [name, name === 'timestamp' ? 'Time (number)' : description])
+  const seisHeartbeat = numericTime(heartbeat)
+  const seisPong = numericTime(pong)
+  function station(unit, messages = packets(seisHeartbeat, seisPong)) {
+    const table = fieldTable([
+      ['PGA', 'Peak acceleration (number)'], ['Max_Sva30', `Highest \`Sva30\`, in ${unit}. (number)`],
+      ['Sva30', `Over 30 seconds, periods 1.6 to 7.8 seconds, 5 % damping. Unit: ${unit}; horizontal response. (number)`],
+    ])
+    return ['## Station', code(endpoint), table, messages].join('\n\n')
+  }
+  for (const unit of ['cm/s', 'cm / s', 'cm·s⁻¹']) audit(seis, station(unit), { stationFields })
+  for (const unit of ['cm/s²', 'cm/s^2', 'cm·s⁻²']) assert.throws(() => audit(seis, station(unit), { stationFields }), /velocity unit/)
+  assert.throws(() => audit(seis, station('cm/s', packets(seisPong, seisHeartbeat)), { stationFields }), /heartbeat/)
+  assert.throws(() => audit(seis, station('cm/s', packets(heartbeat, seisPong)), { stationFields }), /heartbeat.timestamp: JSON type/)
+  assert.throws(() => audit(seis, station('cm/s', packets(seisHeartbeat, pong)), { stationFields }), /pong.timestamp: JSON type/)
+  assert.throws(() => audit(seis, station('cm/s').replace(endpoint, ws), { stationFields }), /SeisJS endpoint/)
+  assert.throws(() => audit(seis, `${station('cm/s')}\n\n[Stations](${api}seis_list.json)`, { stationFields }), /retired SeisJS station list API/)
 })
 
 test('cross-references, ordinary tables, multiple query examples and MDC coexist with checked declarations', () => {

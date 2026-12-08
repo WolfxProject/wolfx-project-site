@@ -32,6 +32,7 @@ const contentPaths = [
   '/donate',
   '/docs/open-api',
   '/docs/websocket',
+  '/docs/seisjs-api',
   '/legal/privacy',
   '/legal/terms',
 ]
@@ -45,7 +46,7 @@ const representativeLayoutRoutes = [
   '/', '/zh/', '/en/',
   '/donate', '/zh/donate', '/en/donate',
   '/docs/open-api/', '/zh/docs/open-api/', '/en/docs/open-api/',
-  '/docs/websocket/',
+  '/docs/websocket/', '/docs/seisjs-api/',
   '/legal/privacy/', '/legal/terms/',
   '/projects/', '/404.html',
 ]
@@ -295,6 +296,7 @@ test('all API documents show their content revision date and preserve API versio
   const documents = [
     { path: '/docs/open-api' },
     { path: '/docs/websocket', field: 'ver' },
+    { path: '/docs/seisjs-api', field: 'version' },
   ]
 
   for (const locale of locales) {
@@ -389,6 +391,34 @@ test('static search works in Japanese, Chinese, and English after navigation and
     await expect(page.locator('.search-dialog input[role="combobox"]')).toBeFocused()
     await page.getByRole('button', { name: /閉じる|关闭|Close/ }).click()
   }
+})
+
+test('SeisJS is searchable in all locales and absent from both documentation menus', async ({ page }) => {
+  const route = '/docs/seisjs-api'
+  const guide = page.locator('.prose-document')
+  await page.goto(route)
+  for (const [locale, prefix, lang] of [['ja', '', 'ja-JP'], ['zh', '/zh', 'zh-CN'], ['en', '/en', 'en-US']]) {
+    const path = `${prefix}${route}`
+    const switcher = page.locator('.language-select select')
+    await expect(switcher).toBeEnabled()
+    if (locale !== 'ja') {
+      await switcher.selectOption(locale)
+      await expect(page).toHaveURL(`${baseOrigin}${path}`)
+    }
+    await expect(page.locator('html')).toHaveAttribute('lang', lang)
+    await expect(guide).toContainText('wss://seisjs.wolfx.jp/all_seis')
+    await expect(guide).not.toContainText('seis_list.json')
+    await expect(page.locator('.docs-sidebar a[href$="/docs/open-api"]')).toHaveCount(2)
+    await expect(page.locator('.docs-sidebar a[href$="/docs/seisjs-api"]')).toHaveCount(0)
+    await page.locator('.search-trigger').click()
+    await page.locator('.search-dialog input[role="combobox"]').fill('PGA_EW')
+    const result = page.locator(`#search-results a[href="${path}"]`)
+    await expect(result).toBeVisible()
+    await result.click()
+    await expect(page.locator('.search-dialog')).toBeHidden()
+  }
+  await page.locator('.language-select select').selectOption('ja')
+  await expect(page).toHaveURL(`${baseOrigin}${route}`)
 })
 
 test('search retries a failed index request and reuses the index after navigation', async ({ page }) => {

@@ -8,6 +8,7 @@ const contentPaths = [
   '/donate',
   '/docs/open-api',
   '/docs/websocket',
+  '/docs/seisjs-api',
   '/legal/privacy',
   '/legal/terms',
 ]

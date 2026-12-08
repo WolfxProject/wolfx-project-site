@@ -12,6 +12,7 @@ const mainContentRoutes = [
   '/donate',
   '/docs/open-api',
   '/docs/websocket',
+  '/docs/seisjs-api',
   '/legal/privacy',
   '/legal/terms',
 ]

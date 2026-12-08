@@ -1,4 +1,4 @@
-const mainPaths = ['', '/projects', '/donate', '/docs/open-api', '/docs/websocket', '/legal/privacy', '/legal/terms']
+const mainPaths = ['', '/projects', '/donate', '/docs/open-api', '/docs/websocket', '/docs/seisjs-api', '/legal/privacy', '/legal/terms']
 const gamePaths = ['/mc', '/mc/rules', '/mc/join', '/mc/vote']
 const pages = [
   ...['', '/zh', '/en'].flatMap(prefix => mainPaths.map(path => prefix + path || '/')),
@@ -160,7 +160,7 @@ export async function checkStaticDelivery(base, server) {
   }
 
   for (const path of [
-    ...['', '/zh', '/en'].flatMap(prefix => ['', '/', '.html', '/index', '/index/', '/index.html', '/_payload.json'].map(suffix => `${prefix}/docs/seisjs-api${suffix}`)),
+    ...['', '/zh', '/en'].flatMap(prefix => ['.html', '/index', '/index/', '/index.html'].map(suffix => `${prefix}/docs/seisjs-api${suffix}`)),
     '/apidoc', '/apidoc.html', '/wsapi', '/seisapi.html', '/privacy_policy', '/privacy_policy.html', '/tos.html', '/donate.html',
     '/mc/rules.html', '/mc/join.html', '/mc/vote.html', '/mc/index.html', '/_headers', '/200', '/404', '/404.html',
     '/en/index', '/404/index', '/nonexistent-path', '/_nuxt/missing-bundle.js',
