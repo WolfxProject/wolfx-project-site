@@ -12,7 +12,7 @@ updated: 2026-11-25
 ご寄付はサービスの運営と開発に使わせていただきます。
 ::
 
-::content-section{width="reading"}
+::content-section
 ## 暗号資産で寄付する
 
 送金前にネットワークとウォレットアドレスをご確認ください。

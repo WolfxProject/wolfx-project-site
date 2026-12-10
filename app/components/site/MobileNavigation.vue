@@ -8,40 +8,46 @@ defineProps<{
   navigation: NavigationItem[]
 }>()
 
-const emit = defineEmits<{
-  close: []
-}>()
-
 const { tr } = useSiteContext()
+const route = useRoute()
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
+const trigger = useTemplateRef<HTMLButtonElement>('trigger')
+const expanded = ref(false)
 
-async function open() {
-  if (!dialog.value || dialog.value.open)
-    return
-  dialog.value.showModal()
-  await nextTick()
-  dialog.value.querySelector<HTMLElement>('[data-mobile-nav-close]')?.focus()
+function open() {
+  dialog.value!.showModal()
+  expanded.value = true
 }
 
-function close() {
-  dialog.value?.close()
+function onClose() {
+  expanded.value = false
+  trigger.value?.focus()
 }
 
-function closeOnBackdrop(event: MouseEvent) {
-  if (event.target === dialog.value)
-    close()
-}
-
-defineExpose({ open, close })
+watch(() => route.path, () => dialog.value?.close())
 </script>
 
 <template>
+  <button
+    ref="trigger"
+    class="icon-button mobile-menu-button"
+    type="button"
+    :aria-label="tr('nav.menu')"
+    :title="tr('nav.menu')"
+    :disabled="!dialog"
+    :aria-expanded="expanded"
+    aria-controls="mobile-navigation"
+    @click="open"
+  >
+    <UIcon name="i-lucide-menu" />
+  </button>
   <dialog
+    id="mobile-navigation"
     ref="dialog"
     class="mobile-navigation"
     :aria-label="tr('nav.menu')"
-    @click="closeOnBackdrop"
-    @close="emit('close')"
+    @click.self="dialog?.close()"
+    @close="onClose"
   >
     <div class="mobile-navigation__panel">
       <div class="mobile-navigation__header">
@@ -49,10 +55,10 @@ defineExpose({ open, close })
         <button
           class="icon-button"
           type="button"
-          data-mobile-nav-close
+          autofocus
           :aria-label="tr('nav.closeMenu')"
           :title="tr('nav.closeMenu')"
-          @click="close"
+          @click="dialog?.close()"
         >
           <UIcon name="i-lucide-x" />
         </button>
@@ -62,7 +68,7 @@ defineExpose({ open, close })
           v-for="item in navigation"
           :key="item.to"
           :to="item.to"
-          @click="close"
+          @click="dialog?.close()"
         >
           {{ item.label }}
         </NuxtLink>
@@ -71,7 +77,7 @@ defineExpose({ open, close })
           external
           target="_blank"
           rel="noopener noreferrer"
-          @click="close"
+          @click="dialog?.close()"
         >
           {{ tr('nav.github') }}
           <UIcon name="i-lucide-arrow-up-right" />

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import type { WolfxLocale } from '~/types/site'
+import type { WolfxLocale } from '~~/shared/site-routes'
+import { publicPath } from '~~/shared/site-routes'
 
 const { locales } = useI18n()
 const route = useRoute()
 const error = useError()
-const { localize, localizeWolfxMc, unlocalize } = usePublicPath()
-const { displayLocale, isWolfxMc, tr } = useSiteContext()
+const { basePath, displayLocale, tr } = useSiteContext()
 // Keep the switcher inert until Vue can handle selection.
 const mounted = ref(false)
 
@@ -23,12 +23,7 @@ const activeLocale = computed(() => locales.value.find(item => item.code === dis
 const activeLocaleCode = computed(() => localeCode[displayLocale.value])
 
 function translatedPath(target: WolfxLocale) {
-  if (error.value)
-    return localize('/', target)
-  const path = unlocalize(route.path)
-  return isWolfxMc.value
-    ? localizeWolfxMc(path, target)
-    : localize(path, target)
+  return publicPath(error.value ? '/' : basePath.value, target)
 }
 
 async function changeLanguage(event: Event) {

@@ -2,7 +2,6 @@
 title: "Join Wolfx Survival"
 description: "Wolfx Survival server address and joining instructions."
 locale: en
-availableLocales: [zh, ja, en]
 layout: mc
 updated: 2026-11-25
 ---
@@ -13,7 +12,7 @@ updated: 2026-11-25
 In Minecraft, open Multiplayer and add the server address below.
 ::
 
-::content-section{width="reading"}
+::content-section
 ::mc-server-address{title="Server Address" copy-label="Copy server address"}
 ::
 

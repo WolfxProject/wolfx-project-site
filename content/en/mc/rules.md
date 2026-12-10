@@ -2,7 +2,6 @@
 title: "Wolfx Survival Server Rules"
 description: "Wolfx Survival rules, penalties, and how to report a violation."
 locale: en
-availableLocales: [zh, ja, en]
 layout: mc
 updated: 2026-01-06
 ---
@@ -11,7 +10,7 @@ updated: 2026-01-06
 # Server rules
 ::
 
-::content-section{width="reading"}
+::content-section
 ## General Principles
 
 Wolfx Survival is a server focused on high-freedom vanilla survival. We respect players’ creativity, play styles, and normal communication. **Server staff will not interfere unless a clear rule violation occurs.**
@@ -24,7 +23,7 @@ These rules exist to protect fair gameplay, server stability, and a positive exp
 
 Advertising or promoting other servers through public chat, private messages, signs, books, or any other method is prohibited.
 
-::content-notice{type="danger" title="Penalty"}
+::content-notice{title="Penalty"}
 Permanent ban
 ::
 

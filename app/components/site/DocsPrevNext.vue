@@ -3,14 +3,15 @@ const route = useRoute()
 
 const pages = useDocsNavigation()
 const currentIndex = computed(() => pages.value.findIndex(page => page.to === route.path))
-const previous = computed(() => currentIndex.value > 0 ? pages.value[currentIndex.value - 1] : undefined)
-const next = computed(() => currentIndex.value >= 0 && currentIndex.value < pages.value.length - 1
+const previous = computed(() => pages.value[currentIndex.value - 1])
+const next = computed(() => currentIndex.value >= 0
   ? pages.value[currentIndex.value + 1]
   : undefined)
 </script>
 
 <template>
   <nav
+    v-if="previous || next"
     class="docs-prev-next"
     :aria-label="$t('docs.pagination')"
   >

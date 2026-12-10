@@ -12,7 +12,7 @@ updated: 2026-11-25
 捐赠用于服务的日常运营和开发。
 ::
 
-::content-section{width="reading"}
+::content-section
 ## 使用加密货币捐赠
 
 转账前请核对网络和钱包地址。

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { WolfxLocale } from '~/types/site'
+import { publicPath, siteLocales } from '~~/shared/site-routes'
 
 definePageMeta({
   layout: false,
@@ -7,87 +7,38 @@ definePageMeta({
 })
 
 const siteOrigin = 'https://wolfx.jp'
-const route = useRoute()
 const { locale, loadLocaleMessages } = useI18n()
-const { localize, localizeWolfxMc, unlocalize } = usePublicPath()
-const { displayLocale, isWolfxMc } = useSiteContext()
+const { basePath, displayLocale, isWolfxMc } = useSiteContext()
 
 if (isWolfxMc.value && displayLocale.value !== locale.value)
   await loadLocaleMessages(displayLocale.value)
 
-const publicPath = computed(() => unlocalize(route.path).replace(/\/$/, '') || '/')
-const requestedPath = computed(() => `/${displayLocale.value}${publicPath.value === '/' ? '' : publicPath.value}`)
-
-const { data: result, error } = await useAsyncData(
+const requestedPath = computed(() => `/${displayLocale.value}${basePath.value === '/' ? '' : basePath.value}`)
+const { data: contentPage, error } = await useAsyncData(
   () => `content-page:${requestedPath.value}`,
-  async () => {
-    const direct = await queryCollection('pages').path(requestedPath.value).first()
-    if (direct)
-      return { page: direct, isFallback: false }
-
-    if (displayLocale.value !== 'ja' && !isWolfxMc.value) {
-      const fallbackPath = publicPath.value === '/' ? '/ja' : `/ja${publicPath.value}`
-      const fallback = await queryCollection('pages').path(fallbackPath).first()
-      if (fallback)
-        return { page: fallback, isFallback: true }
-    }
-    return null
-  },
+  () => queryCollection('pages').path(requestedPath.value).first(),
 )
 
 if (error.value)
   throw createError({ statusCode: 500, statusMessage: 'Unable to load page', cause: error.value, fatal: true })
+if (!contentPage.value)
+  throw createError({ statusCode: 404, statusMessage: 'Page not found', fatal: true })
 
-if (!result.value?.page) {
-  throw createError({
-    statusCode: 404,
-    statusMessage: 'Page not found',
-    fatal: true,
-  })
-}
-
-const page = computed(() => result.value!.page)
-const isFallback = computed(() => result.value?.isFallback ?? false)
+const page = computed(() => contentPage.value!)
 const siteName = computed(() => isWolfxMc.value ? 'Wolfx Survival' : 'Wolfx Project')
-const canonical = computed(() => new URL(alternatePath(displayLocale.value), siteOrigin).toString())
+const canonical = computed(() => new URL(publicPath(basePath.value, displayLocale.value), siteOrigin).toString())
 const pageTitle = computed(() => page.value.title.toLocaleLowerCase().includes(siteName.value.toLocaleLowerCase())
   ? page.value.title
   : `${page.value.title} · ${siteName.value}`)
-const localeLanguage: Record<WolfxLocale, string> = {
-  ja: 'ja-JP',
-  zh: 'zh-CN',
-  en: 'en-US',
-}
-const ogLocale: Record<WolfxLocale, string> = {
-  ja: 'ja_JP',
-  zh: 'zh_CN',
-  en: 'en_US',
-}
-
-function alternatePath(targetLocale: WolfxLocale) {
-  if (isWolfxMc.value)
-    return localizeWolfxMc(publicPath.value, targetLocale)
-  return localize(publicPath.value, targetLocale)
-}
-
-const contentLocale = computed(() => page.value.sourceLocale ?? page.value.locale)
-const availableLocales = computed<WolfxLocale[]>(() => page.value.availableLocales ?? ['ja', 'zh', 'en'])
-const alternateLinks = computed(() => {
-  const links = availableLocales.value.map((targetLocale) => {
-    const hreflang = targetLocale === 'zh' ? 'zh-CN' : targetLocale
-    return {
-      rel: 'alternate' as const,
-      hreflang,
-      href: new URL(alternatePath(targetLocale), siteOrigin).toString(),
-    }
-  })
-  links.push({
+const pageLanguage = computed(() => siteLocales.find(item => item.code === page.value.locale)!.language)
+const alternateLinks = computed(() => [
+  ...siteLocales.map(({ code, language }) => ({
     rel: 'alternate' as const,
-    hreflang: 'x-default',
-    href: new URL(alternatePath(isWolfxMc.value ? 'zh' : 'ja'), siteOrigin).toString(),
-  })
-  return links
-})
+    hreflang: code === 'zh' ? language : code,
+    href: new URL(publicPath(basePath.value, code), siteOrigin).href,
+  })),
+  { rel: 'alternate' as const, hreflang: 'x-default', href: new URL(basePath.value, siteOrigin).href },
+])
 
 const structuredData = computed(() => {
   const common = {
@@ -95,7 +46,7 @@ const structuredData = computed(() => {
     'name': page.value.title,
     'description': page.value.description,
     'url': canonical.value,
-    'inLanguage': localeLanguage[contentLocale.value],
+    'inLanguage': pageLanguage.value,
     'publisher': {
       '@type': 'Organization',
       'name': 'Wolfx Project',
@@ -113,7 +64,7 @@ const structuredData = computed(() => {
   if (page.value.layout === 'mc') {
     return {
       ...common,
-      '@type': publicPath.value === '/mc' ? 'WebSite' : 'WebPage',
+      '@type': basePath.value === '/mc' ? 'WebSite' : 'WebPage',
       'dateModified': page.value.updated,
     }
   }
@@ -131,7 +82,7 @@ useSeoMeta({
   ogDescription: () => page.value.description,
   ogType: 'website',
   ogUrl: canonical,
-  ogLocale: () => ogLocale[contentLocale.value],
+  ogLocale: () => pageLanguage.value.replace('-', '_'),
   ogSiteName: siteName,
   ogImage: `${siteOrigin}/images/logo.png`,
   twitterCard: 'summary_large_image',
@@ -142,7 +93,7 @@ useSeoMeta({
 
 useHead(() => ({
   htmlAttrs: {
-    'lang': localeLanguage[contentLocale.value],
+    'lang': pageLanguage.value,
     'data-site': isWolfxMc.value ? 'wolfxmc' : 'main',
   },
   link: [
@@ -162,7 +113,6 @@ useHead(() => ({
   <NuxtLayout
     :name="page.layout"
     :page="page"
-    :is-fallback="isFallback"
   >
     <ContentRenderer
       :value="page"

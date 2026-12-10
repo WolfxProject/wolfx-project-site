@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { publicPath } from '~~/shared/site-routes'
+
 const props = defineProps<{
   error: {
     statusCode?: number
@@ -11,7 +13,6 @@ const isMissing = computed(() => props.error.statusCode === 404)
 // Static hosts serve this one document at missing URLs in every language.
 const staticFallback = import.meta.prerender && isMissing.value
 const { locales, loadLocaleMessages, t } = useI18n()
-const { localize } = usePublicPath()
 if (staticFallback)
   await Promise.all(locales.value.map(({ code }) => loadLocaleMessages(code)))
 
@@ -41,7 +42,7 @@ useSeoMeta({
         <h2>{{ t('error.title', {}, { locale: item.code }) }}</h2>
         <p>{{ t('error.description', {}, { locale: item.code }) }}</p>
         <a
-          :href="localize('/', item.code)"
+          :href="publicPath('/', item.code)"
           :hreflang="item.language"
         >{{ t('error.home', {}, { locale: item.code }) }}</a>
       </section>

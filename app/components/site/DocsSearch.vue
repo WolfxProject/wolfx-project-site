@@ -3,10 +3,9 @@ import type { WolfxLocale } from '~/types/site'
 
 interface SearchEntry {
   title: string
-  description?: string
+  description: string
   path: string
   locale: WolfxLocale
-  section?: string
   headings?: string[]
   text: string
 }
@@ -32,7 +31,7 @@ const searchableEntries = computed(() => (entries.value ?? [])
     entry,
     title: normalize(entry.title),
     headings: normalize((entry.headings ?? []).join(' ')),
-    description: normalize(entry.description ?? ''),
+    description: normalize(entry.description),
     text: normalize(entry.text),
   })))
 
@@ -40,7 +39,7 @@ const results = computed(() => {
   const term = normalize(query.value).trim()
   if (!term)
     return []
-  const terms = term.split(/\s+/).filter(Boolean)
+  const terms = term.split(/\s+/)
   return searchableEntries.value
     .map(({ entry, title, headings, description, text }) => {
       if (!terms.every(part => title.includes(part) || headings.includes(part) || description.includes(part) || text.includes(part)))
@@ -60,7 +59,7 @@ const results = computed(() => {
       score += terms.filter(part => headings.includes(part)).length * 12
       return { entry, score }
     })
-    .filter((result): result is { entry: SearchEntry, score: number } => Boolean(result))
+    .filter(result => result !== undefined)
     .sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title, displayLocale.value))
     .slice(0, 12)
     .map(result => result.entry)
@@ -73,7 +72,7 @@ watch(results, (value) => {
 })
 
 function excerpt(entry: SearchEntry) {
-  const source = entry.description || entry.text
+  const source = entry.description
   return source.length > 180 ? `${source.slice(0, 177)}…` : source
 }
 
@@ -148,7 +147,15 @@ async function selectResult(index: number) {
 
 async function handleInputKeydown(event: KeyboardEvent) {
   // Enter and arrow keys also operate the candidate list of a CJK input method.
-  if (event.isComposing || event.keyCode === 229 || !results.value.length)
+  if (event.isComposing || event.keyCode === 229)
+    return
+  // A filled search input consumes Escape in Chromium before the dialog can close.
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    closeSearch()
+    return
+  }
+  if (!results.value.length)
     return
   if (event.key === 'ArrowDown') {
     event.preventDefault()
@@ -179,6 +186,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', handleGlobalShortc
     ref="trigger"
     class="search-trigger"
     type="button"
+    :disabled="!dialog"
     :aria-label="tr('search.label')"
     :title="tr('search.label')"
     @click="openSearch"

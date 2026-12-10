@@ -1,16 +1,10 @@
 <script setup lang="ts">
 import { wolfxMc } from '~~/data/wolfxmc'
 
-const route = useRoute()
-const { localizeWolfxMc } = usePublicPath()
-const { displayLocale, tr } = useSiteContext()
-const { status } = useMinecraftStatus()
+const { sitePath, tr } = useSiteContext()
+const status = useMinecraftStatus()
 
-const preservesExplicitChinese = computed(() => /^\/zh(?:\/|$)/.test(route.path))
-const rulesPath = computed(() => localizeWolfxMc('/mc/rules', displayLocale.value, preservesExplicitChinese.value))
-const joinPath = computed(() => localizeWolfxMc('/mc/join', displayLocale.value, preservesExplicitChinese.value))
-
-const props = defineProps<{
+defineProps<{
   title: string
   copyLabel: string
   rulesLabel: string
@@ -21,21 +15,12 @@ const props = defineProps<{
   sinceLabel: string
 }>()
 
-const statusLabel = computed(() => {
-  if (status.value.state === 'online')
-    return tr('mc.statusOnline')
-  if (status.value.state === 'offline')
-    return tr('mc.statusOffline')
-  if (status.value.state === 'unknown')
-    return tr('mc.statusUnknown')
-  return tr('mc.statusLoading')
-})
-
-const playerLabel = computed(() => {
-  if (status.value.state !== 'online')
-    return ''
-  return tr('mc.playersOnline', { count: status.value.players })
-})
+const statusLabels = {
+  online: 'mc.statusOnline',
+  offline: 'mc.statusOffline',
+  unknown: 'mc.statusUnknown',
+  loading: 'mc.statusLoading',
+} as const
 </script>
 
 <template>
@@ -61,7 +46,7 @@ const playerLabel = computed(() => {
               <code>{{ wolfxMc.serverAddress }}</code>
               <CopyButton
                 :value="wolfxMc.serverAddress"
-                :aria-label="props.copyLabel"
+                :aria-label="copyLabel"
               />
             </div>
             <div
@@ -75,26 +60,25 @@ const playerLabel = computed(() => {
                 class="mc-server-status__indicator"
                 aria-hidden="true"
               />
-              <span>{{ statusLabel }}</span>
+              <span>{{ tr(statusLabels[status.state]) }}</span>
               <span
-                v-if="playerLabel"
+                v-if="status.state === 'online'"
                 class="mc-server-status__players"
-              >{{ playerLabel }}</span>
+              >{{ tr('mc.playersOnline', { count: status.players }) }}</span>
             </div>
             <p class="static-status">
               {{ tr('mc.statusRequiresScript') }}
             </p>
           </div>
           <UButton
-            :to="joinPath"
-            :locale="false"
+            :to="sitePath('/mc/join')"
             size="xl"
             trailing-icon="i-lucide-arrow-right"
           >
             {{ joinLabel }}
           </UButton>
           <UButton
-            :to="rulesPath"
+            :to="sitePath('/mc/rules')"
             size="xl"
             color="neutral"
             variant="outline"

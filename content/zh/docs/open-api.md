@@ -510,5 +510,5 @@ https://api.wolfx.jp/img.php?return=<img/json>
 
 ## API 状态
 
-::api-status-panel{locale="zh"}
+::api-status-panel
 ::

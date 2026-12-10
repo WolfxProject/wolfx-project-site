@@ -2,7 +2,6 @@
 title: "Wolfx Survival に投票する"
 description: "Minecraft のサーバーリストで Wolfx Survival に投票できます。"
 locale: ja
-availableLocales: [zh, ja, en]
 layout: mc
 updated: 2026-11-25
 ---
@@ -11,7 +10,7 @@ updated: 2026-11-25
 # Wolfx Survival に投票する
 ::
 
-::content-section{width="reading"}
+::content-section
 ::mc-vote-links
 ::
 ::

@@ -1,15 +1,10 @@
 <script setup lang="ts">
-const props = withDefaults(defineProps<{
-  code?: string
+const props = defineProps<{
+  code: string
   language?: string
   filename?: string
   highlights?: number[]
-}>(), {
-  code: '',
-  language: undefined,
-  filename: undefined,
-  highlights: () => [],
-})
+}>()
 
 const caption = computed(() => props.filename || (props.language === 'text' ? undefined : props.language))
 </script>

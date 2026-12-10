@@ -1,20 +1,12 @@
 <script setup lang="ts">
-const route = useRoute()
-const { localizeWolfxMc, unlocalize } = usePublicPath()
-const { displayLocale, tr } = useSiteContext()
-
-function mcPath(path: string) {
-  return localizeWolfxMc(path, displayLocale.value, /^\/zh(?:\/|$)/.test(route.path))
-}
+const { basePath, sitePath, tr } = useSiteContext()
 
 const links = computed(() => [
-  { label: tr('mc.overview'), to: mcPath('/mc'), path: '/mc' },
-  { label: tr('mc.rules'), to: mcPath('/mc/rules'), path: '/mc/rules' },
-  { label: tr('mc.join'), to: mcPath('/mc/join'), path: '/mc/join' },
-  { label: tr('mc.vote'), to: mcPath('/mc/vote'), path: '/mc/vote' },
+  { label: tr('mc.overview'), to: sitePath('/mc'), path: '/mc' },
+  { label: tr('mc.rules'), to: sitePath('/mc/rules'), path: '/mc/rules' },
+  { label: tr('mc.join'), to: sitePath('/mc/join'), path: '/mc/join' },
+  { label: tr('mc.vote'), to: sitePath('/mc/vote'), path: '/mc/vote' },
 ])
-
-const activePath = computed(() => unlocalize(route.path))
 </script>
 
 <template>
@@ -22,7 +14,7 @@ const activePath = computed(() => unlocalize(route.path))
     <div class="site-container mc-navigation__inner">
       <NuxtLink
         class="mc-navigation__brand"
-        :to="mcPath('/mc')"
+        :to="sitePath('/mc')"
       >
         <span aria-hidden="true">🐾</span>
         Wolfx Survival
@@ -32,7 +24,7 @@ const activePath = computed(() => unlocalize(route.path))
           v-for="link in links"
           :key="link.to"
           :to="link.to"
-          :aria-current="activePath === link.path ? 'page' : undefined"
+          :aria-current="basePath === link.path ? 'page' : undefined"
         >{{ link.label }}</NuxtLink>
       </nav>
     </div>

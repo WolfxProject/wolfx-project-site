@@ -2,7 +2,6 @@
 title: "Wolfx Survival"
 description: "Wolfx Survival は 2019 年から続く Minecraft の無料サバイバルサーバーです。ワールドのリセットはありません。"
 locale: ja
-availableLocales: [zh, ja, en]
 layout: mc
 updated: 2026-11-25
 ---

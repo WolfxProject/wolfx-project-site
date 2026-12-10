@@ -1,13 +1,12 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { wolfxMc } from '../data/wolfxmc.ts'
-import { parsePage } from './content-markdown.mjs'
+import { publicPath, siteLocales } from '../shared/site-routes.ts'
+import { markdownFiles, parsePage } from './content-markdown.mjs'
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const root = path.resolve(import.meta.dirname, '..')
 const contentRoot = path.join(root, 'content')
 const outputFile = path.join(root, 'public/search-index.json')
-const locales = ['ja', 'zh', 'en']
 
 const inlineContainers = new Set(['heading', 'paragraph', 'tableCell', 'strong', 'emphasis', 'delete', 'link'])
 const visibleProp = /^(?:(?:.*-)?(?:title|label|description)|subtitle|address|action|network|method)$/
@@ -43,44 +42,19 @@ function searchableContent(tree) {
   return { headings, text }
 }
 
-function publicPath(locale, relativeFile) {
-  const route = relativeFile.replace(/\.md$/, '').replace(/(^|\/)index$/, '')
-  const isWolfxMc = route === 'mc' || route.startsWith('mc/')
-  let prefix = `/${locale}`
-  if ((isWolfxMc && locale === 'zh') || (!isWolfxMc && locale === 'ja'))
-    prefix = ''
-  return route ? `${prefix}/${route}` : prefix || '/'
-}
-
-async function markdownFiles(directory) {
-  const entries = await fs.readdir(directory, { withFileTypes: true })
-  const files = []
-  for (const entry of entries) {
-    const absolute = path.join(directory, entry.name)
-    if (entry.isDirectory())
-      files.push(...await markdownFiles(absolute))
-    else if (entry.isFile() && entry.name.endsWith('.md'))
-      files.push(absolute)
-  }
-  return files
-}
-
 const searchEntries = []
-for (const locale of locales) {
+for (const { code: locale } of siteLocales) {
   const localeRoot = path.join(contentRoot, locale)
-  for (const file of (await markdownFiles(localeRoot)).sort()) {
-    const markdown = await fs.readFile(file, 'utf8')
-    const relativeFile = path.relative(localeRoot, file).replaceAll(path.sep, '/')
-    const { data, tree } = parsePage(markdown)
-    if (data.locale !== locale || typeof data.title !== 'string')
-      throw new Error(`${path.relative(root, file)}: invalid locale or title`)
+  for (const file of await markdownFiles(localeRoot)) {
+    const { data, tree } = parsePage(await fs.readFile(path.join(localeRoot, file), 'utf8'))
     const { headings, text } = searchableContent(tree)
+    const route = `/${file.slice(0, -3)}`.replace(/\/index$/, '') || '/'
     searchEntries.push({
       title: data.title,
-      ...(typeof data.description === 'string' ? { description: data.description } : {}),
-      path: publicPath(locale, relativeFile),
+      description: data.description,
+      path: publicPath(route, locale),
       locale,
-      ...(typeof data.layout === 'string' ? { section: data.layout } : {}),
+      section: data.layout,
       ...(headings.length ? { headings } : {}),
       text,
     })

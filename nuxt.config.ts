@@ -1,10 +1,6 @@
-const siteUrl = 'https://wolfx.jp'
+import { publicPath, siteLocales } from './shared/site-routes'
 
-const locales = [
-  { code: 'ja', language: 'ja-JP', name: '日本語', file: 'ja.json' },
-  { code: 'zh', language: 'zh-CN', name: '简体中文', file: 'zh.json' },
-  { code: 'en', language: 'en-US', name: 'English', file: 'en.json' },
-] as const
+const siteUrl = 'https://wolfx.jp'
 
 const mainContentRoutes = [
   '/',
@@ -19,28 +15,21 @@ const mainContentRoutes = [
 
 const wolfxMcRouteFamilies = ['/mc', '/mc/rules', '/mc/join', '/mc/vote']
 
-function contentPath(path: string, locale: string) {
-  const defaultLocale = wolfxMcRouteFamilies.includes(path) ? 'zh' : 'ja'
-  if (locale === defaultLocale)
-    return path
-  return path === '/' ? `/${locale}` : `/${locale}${path}`
-}
-
 const routeFamilies = [...mainContentRoutes, ...wolfxMcRouteFamilies]
-const sitemaps = Object.fromEntries(locales.map(({ code, language }) => [
+const sitemaps = Object.fromEntries(siteLocales.map(({ code, language }) => [
   language,
   {
     urls: routeFamilies.map(path => ({
-      loc: contentPath(path, code),
+      loc: publicPath(path, code),
       alternatives: [
         { hreflang: 'x-default', href: path },
-        ...locales.map(locale => ({ hreflang: locale.code === 'zh' ? locale.language : locale.code, href: contentPath(path, locale.code) })),
+        ...siteLocales.map(locale => ({ hreflang: locale.code === 'zh' ? locale.language : locale.code, href: publicPath(path, locale.code) })),
       ],
     })),
   },
 ]))
 const prerenderRoutes = [
-  ...routeFamilies.flatMap(path => locales.map(locale => contentPath(path, locale.code))),
+  ...routeFamilies.flatMap(path => siteLocales.map(locale => publicPath(path, locale.code))),
   ...wolfxMcRouteFamilies.map(path => `/zh${path}`),
 ]
 
@@ -113,15 +102,6 @@ export default defineNuxtConfig({
       failOnError: true,
     },
   },
-  vite: {
-    optimizeDeps: {
-      rolldownOptions: {
-        // Nuxt 4.6 scans module components before its #components transform runs.
-        // Remove when upstream scanning handles this virtual import (nuxt/nuxt#36208).
-        external: ['#components'],
-      },
-    },
-  },
   typescript: {
     strict: true,
     typeCheck: false,
@@ -137,42 +117,13 @@ export default defineNuxtConfig({
     strategy: 'prefix_except_default',
     detectBrowserLanguage: false,
     langDir: 'locales',
-    locales: [...locales],
+    locales: [...siteLocales],
   },
   icon: {
     provider: 'none',
     fallbackToApi: false,
     clientBundle: {
-      scan: true,
-      icons: [
-        'lucide:arrow-left',
-        'lucide:arrow-right',
-        'lucide:arrow-up',
-        'lucide:arrow-up-right',
-        'lucide:box',
-        'lucide:braces',
-        'lucide:check',
-        'lucide:circle-alert',
-        'lucide:copy',
-        'lucide:file-code',
-        'lucide:gamepad-2',
-        'lucide:info',
-        'lucide:languages',
-        'lucide:menu',
-        'lucide:monitor-cog',
-        'lucide:moon',
-        'lucide:move-horizontal',
-        'lucide:notebook-pen',
-        'lucide:panel-left',
-        'lucide:radio-tower',
-        'lucide:satellite-dish',
-        'lucide:scale',
-        'lucide:search',
-        'lucide:shield-check',
-        'lucide:sun',
-        'lucide:triangle-alert',
-        'lucide:x',
-      ],
+      scan: { globInclude: ['app/**/*.{vue,ts}', 'content/**/*.md'] },
     },
   },
   sitemap: {

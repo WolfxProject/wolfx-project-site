@@ -1,9 +1,5 @@
-export const wolfxMcServerAddress = 'wolfx.jp' as const
-
 export const wolfxMc = {
-  name: 'Wolfx Survival',
-  serverAddress: wolfxMcServerAddress,
-  statusAddress: wolfxMcServerAddress,
+  serverAddress: 'wolfx.jp',
   currentCoreVersion: '26.3',
   supportedVersion: '1.9 – 26.3',
   openedOn: '2019-05-18',

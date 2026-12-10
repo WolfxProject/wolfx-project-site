@@ -2,7 +2,6 @@
 title: "为 Wolfx Survival 投票"
 description: "Wolfx Survival 在各个 Minecraft 服务器列表上的投票链接。"
 locale: zh
-availableLocales: [zh, ja, en]
 layout: mc
 updated: 2026-11-25
 ---
@@ -11,7 +10,7 @@ updated: 2026-11-25
 # 为 Wolfx Survival 投票
 ::
 
-::content-section{width="reading"}
+::content-section
 ::mc-vote-links
 ::
 ::

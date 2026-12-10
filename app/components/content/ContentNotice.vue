@@ -1,28 +1,12 @@
 <script setup lang="ts">
-const props = withDefaults(defineProps<{
-  type?: 'info' | 'warning' | 'note' | 'danger'
-  title?: string
-}>(), {
-  type: 'info',
-  title: undefined,
-})
-
-const icon = computed(() => ({
-  info: 'i-lucide-info',
-  warning: 'i-lucide-triangle-alert',
-  note: 'i-lucide-notebook-pen',
-  danger: 'i-lucide-circle-alert',
-}[props.type]))
+defineProps<{ title: string }>()
 </script>
 
 <template>
-  <aside
-    class="content-notice site-container"
-    :class="`content-notice--${type}`"
-  >
-    <UIcon :name="icon" />
+  <aside class="content-notice site-container">
+    <UIcon name="i-lucide-circle-alert" />
     <div>
-      <strong v-if="title">{{ title }}</strong>
+      <strong>{{ title }}</strong>
       <slot />
     </div>
   </aside>

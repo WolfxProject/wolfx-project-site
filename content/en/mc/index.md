@@ -2,7 +2,6 @@
 title: "Wolfx Survival"
 description: "Wolfx Survival is a free Minecraft server with vanilla gameplay and a world that has stayed open since 2019."
 locale: en
-availableLocales: [zh, ja, en]
 layout: mc
 updated: 2026-11-25
 ---

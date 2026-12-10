@@ -1,15 +1,12 @@
 import { defineConfig } from '@playwright/test'
 
-const externalBaseUrl = process.env.PLAYWRIGHT_BASE_URL?.replace(/\/$/, '')
+const localURL = 'http://127.0.0.1:4381'
+const baseURL = process.env.PLAYWRIGHT_BASE_URL || localURL
 
 export default defineConfig({
   testDir: './tests/e2e',
-  outputDir: './test-results',
   reporter: 'line',
-  use: {
-    baseURL: externalBaseUrl || 'http://127.0.0.1:4381',
-    headless: true,
-  },
+  use: { baseURL, reducedMotion: 'reduce' },
   projects: [
     {
       name: 'desktop-chromium',
@@ -21,33 +18,13 @@ export default defineConfig({
       testMatch: /localized-homes\.spec\.mjs/,
       use: { browserName },
     })),
-    {
-      name: 'mobile-chromium',
+    ...['chromium', 'webkit'].map(browserName => ({
+      name: `mobile-${browserName}`,
       testMatch: /mobile\.spec\.mjs/,
-      use: {
-        browserName: 'chromium',
-        viewport: { width: 390, height: 844 },
-        hasTouch: true,
-        isMobile: true,
-      },
-    },
-    {
-      name: 'mobile-webkit',
-      testMatch: /mobile\.spec\.mjs/,
-      use: {
-        browserName: 'webkit',
-        viewport: { width: 390, height: 844 },
-        hasTouch: true,
-        isMobile: true,
-      },
-    },
+      use: { browserName, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
+    })),
   ],
-  webServer: externalBaseUrl
+  webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined
-    : {
-        command: 'node scripts/serve-test-site.mjs',
-        url: 'http://127.0.0.1:4381/',
-        reuseExistingServer: false,
-        timeout: 30_000,
-      },
+    : { command: 'node scripts/serve-test-site.mjs', url: localURL },
 })

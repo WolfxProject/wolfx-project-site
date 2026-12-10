@@ -12,7 +12,7 @@ updated: 2026-11-25
 Donations help us run and develop these services.
 ::
 
-::content-section{width="reading"}
+::content-section
 ## Donate with cryptocurrency
 
 Check the network and wallet address before sending funds.

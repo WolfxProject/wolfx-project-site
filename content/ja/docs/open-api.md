@@ -486,5 +486,5 @@ https://api.wolfx.jp/img.php?return=<img/json>
 
 ## API ステータス
 
-::api-status-panel{locale="ja"}
+::api-status-panel
 ::

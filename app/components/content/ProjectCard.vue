@@ -40,8 +40,8 @@ const external = computed(() => /^https?:\/\//.test(props.href))
         loading="lazy"
       >
       <UIcon
-        v-else
-        :name="icon ?? 'i-lucide-box'"
+        v-else-if="icon"
+        :name="icon"
       />
     </div>
     <div class="project-card__body">
@@ -60,7 +60,6 @@ const external = computed(() => /^https?:\/\//.test(props.href))
       <div class="project-card__actions">
         <NuxtLink
           :to="href"
-          :external="external"
           :target="external ? '_blank' : undefined"
           :rel="external ? 'noopener noreferrer' : undefined"
           :aria-label="sourceHref ? `${action} · ${title}` : undefined"

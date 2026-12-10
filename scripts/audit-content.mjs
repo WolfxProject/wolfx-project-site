@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict'
 import { readFile, readdir } from 'node:fs/promises'
 import { isIP } from 'node:net'
-import { join, relative, resolve, sep } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
 import { visit } from 'unist-util-visit'
 import { httpApis, messageFields, seisFields, seisMessageFields, subscriptions } from './api-contract.mjs'
-import { parsePage } from './content-markdown.mjs'
+import { markdownFiles, parsePage } from './content-markdown.mjs'
 
 const locales = ['ja', 'zh', 'en']
 const apiOrigin = 'https://api.wolfx.jp/'
@@ -18,34 +17,26 @@ function text(node) {
 
 function identifiers(tree) {
   const tokens = new Set()
-  visit(tree, ['inlineCode', 'code', 'link', 'containerComponent', 'leafComponent'], (node) => {
-    const value = node.value ?? node.url ?? (node.name === 'api-endpoint' && node.attributes?.address)
-    if (typeof value === 'string') {
-      for (const line of value.split('\n')) tokens.add(line.trim())
-    }
+  visit(tree, ['inlineCode', 'code'], (node) => {
+    for (const line of node.value.split('\n')) tokens.add(line.trim())
   })
   return tokens
 }
 
-// Only standalone URL examples and ApiEndpoint components declare routes.
-// Links inside prose and inline references may legitimately cite other APIs.
-function declaredUrls(tree, apis) {
+// Fenced URL examples declare routes. Prose links may cite other APIs.
+function declaredUrls(tree) {
   const urls = new Set()
-  visit(tree, ['code', 'containerComponent', 'leafComponent'], (node, index, parent) => {
-    const value = node.type === 'code' ? node.value : node.name === 'api-endpoint' && node.attributes?.address
-    if (typeof value !== 'string') return
-    for (const line of value.split('\n')) {
+  visit(tree, 'code', (node, index, parent) => {
+    for (const line of node.value.split('\n')) {
       const url = line.trim()
       if (!/^(?:https?|wss?):\/\//.test(url)) continue
       urls.add(url)
-      if (!apis || !url.startsWith(apiOrigin)) continue
-      const previous = parent?.children[index - 1]
-      const method = node.name === 'api-endpoint'
-        ? node.attributes?.method ?? 'GET'
-        : previous?.type === 'paragraph' && text(previous).match(/^(?:HTTP\s+)?(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/i)?.[1]
+      if (!url.startsWith(apiOrigin)) continue
+      const previous = parent.children[index - 1]
+      const method = previous?.type === 'paragraph' && text(previous).match(/^(?:HTTP\s+)?(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/i)?.[1]
       if (method) {
         const file = new URL(url).pathname.slice(1)
-        assert.equal(method.toUpperCase(), apis[file]?.method ?? 'GET', `${file}: HTTP method`)
+        assert.equal(method.toUpperCase(), 'GET', `${file}: HTTP method`)
       }
     }
   })
@@ -98,36 +89,34 @@ function fieldType(description) {
 function fieldRows(table) {
   return table.children.slice(1).flatMap((row) => {
     const [nameCell, descriptionCell] = row.children
-    assert(descriptionCell && text(descriptionCell).trim(), 'missing API field description')
+    assert(descriptionCell, 'missing API field description')
     const names = [...identifiers(nameCell)]
     assert(names.length, `API field identifier must be in inline code: ${text(nameCell)}`)
     const description = text(descriptionCell).trim()
-    return names.map(name => ({ name: name.replace(/^No\s*\(1~50\)$/, 'No(1~50)'), description, tokens: identifiers(descriptionCell) }))
+    const nested = names.includes('type') && identifiers(descriptionCell).has('NoN')
+    return names.map(name => ({ name: name.replace(/^No\s*\(1~50\)$/, 'No(1~50)'), description, nested }))
   })
 }
 
-function schemaTable(node, schema) {
-  if (node.type !== 'table') return false
-  const known = new Set(Object.values(schema).flatMap(names => names.split(' ')))
-  return node.children.slice(1).some(({ children: [name, description] }) => description
-    && [...identifiers(name)].some(id => known.has(id.replace(/^No\s*\(1~50\)$/, 'No(1~50)')))
-    && typeNames.some(([, pattern]) => pattern.test(typeLabel(text(description)))))
+function schemaTable(node) {
+  return node.type === 'table' && node.children.slice(1).some(({ children: [, description] }) =>
+    description && typeNames.some(([, pattern]) => pattern.test(typeLabel(text(description)))))
 }
 
-function checkFields(tables, schema, values = {}, scope = '') {
+function checkFields(tables, schema, values, scope) {
   const expected = new Map(Object.entries(schema).flatMap(([type, names]) => names.split(' ').map(name => [name, type])))
   const actual = new Map()
   for (const row of tables.flatMap(fieldRows)) {
     // The two wire keys are both `type`. The NoN scope is explicitly named in
     // that field's description. This remains independent of the table order.
-    const name = scope === 'cenc_eqlist' && row.name === 'type' && row.tokens.has('NoN') ? 'NoN.type' : row.name
+    const name = scope === 'cenc_eqlist' && row.name === 'type' && row.nested ? 'NoN.type' : row.name
     assert(!actual.has(name), `${scope}: duplicate field ${name}`)
     assert.equal(fieldType(row.description), expected.get(name), `${scope}.${name}: JSON type`)
     assert(row.description.replace(/[（(][^（）()]*[）)][。.\s]*$/u, '').trim(), `${scope}.${name}: empty description`)
     actual.set(name, row)
   }
   assert.deepEqual(new Set(actual.keys()), new Set(expected.keys()), `${scope}: fields`)
-  for (const [field, tokens] of Object.entries(values)) {
+  for (const [field, tokens] of Object.entries(values ?? {})) {
     const row = actual.get(field)
     for (const token of tokens) {
       if (token === '') {
@@ -141,23 +130,23 @@ function checkFields(tables, schema, values = {}, scope = '') {
   return actual
 }
 
-function checkOpenApi(tree, locale, apis, channels, examples) {
-  const expected = Object.entries(apis).filter(([, api]) => !api.locales || api.locales.includes(locale))
+function checkOpenApi(tree, locale, examples) {
+  const expected = Object.entries(httpApis).filter(([, api]) => !api.locales || api.locales.includes(locale))
   const seen = new Set()
   const documentedParameters = new Set()
   for (const section of sections(tree)) {
-    const urls = declaredUrls(section, apis)
+    const urls = declaredUrls(section)
     const bases = []
     for (const address of urls) {
       const url = new URL(address)
       if (url.host === 'ws-api.wolfx.jp') {
-        assert(url.protocol === 'wss:' && Object.hasOwn(channels, url.pathname.slice(1)), `unsupported WebSocket endpoint ${address}`)
+        assert(url.protocol === 'wss:' && Object.hasOwn(subscriptions, url.pathname.slice(1)), `unsupported WebSocket endpoint ${address}`)
         continue
       }
       if (url.host !== 'api.wolfx.jp') continue
       const file = url.pathname.slice(1)
-      const api = apis[file]
-      assert(url.protocol === 'https:' && api, `unknown HTTP API ${address}`)
+      const api = httpApis[file]
+      assert(url.protocol === 'https:' && Object.hasOwn(httpApis, file), `unknown HTTP API ${address}`)
       if (!url.search) bases.push(file)
       for (const [name, value] of url.searchParams) {
         const allowed = api.parameters?.[name]
@@ -168,27 +157,22 @@ function checkOpenApi(tree, locale, apis, channels, examples) {
         documentedParameters.add(`${file}?${name}`)
       }
     }
-    // An appendix can repeat an endpoint as an example. Identify each field
-    // reference by its HTTP declaration and the schema table in that section.
     for (const file of bases) {
-      const api = apis[file]
-      const tables = api.fields ? section.children.filter(node => schemaTable(node, api.fields)) : []
-      if (api.fields && !tables.length) continue
-      const feed = file.replace(/\.json$/, '')
-      const values = { ...api.values }
-      if (Object.hasOwn(channels, feed)) {
-        assert(urls.has(socketOrigin + feed), `${file}: missing matching WebSocket endpoint`)
-        values.type = ['WebSocket', feed]
-      }
-      if (api.fields) {
-        const ws = [...urls].filter(url => url.startsWith(socketOrigin))
-        assert(ws.every(url => url === socketOrigin + feed && Object.hasOwn(channels, feed)), `${file}: incorrect WebSocket endpoint`)
-        assert(!seen.has(file), `duplicate schema for ${file}`)
-        checkFields(tables, api.fields, values, feed)
-      }
+      const api = httpApis[file]
+      assert(!seen.has(file), `duplicate HTTP API declaration for ${file}`)
       seen.add(file)
-      const tokens = identifiers(section)
-      for (const name of api.properties ?? []) assert(tokens.has(name), `${file}: missing ${name}`)
+      const feed = file.replace(/\.json$/, '')
+      const subscribed = Object.hasOwn(subscriptions, feed)
+      const sockets = [...urls].filter(url => url.startsWith('wss:'))
+      assert.deepEqual(sockets, subscribed ? [socketOrigin + feed] : [], `${file}: matching WebSocket endpoint`)
+      if (api.fields) {
+        const values = subscribed ? { ...api.values, type: ['WebSocket', feed] } : api.values
+        checkFields(section.children.filter(schemaTable), api.fields, values, feed)
+      }
+      if (api.properties) {
+        const tokens = identifiers(section)
+        for (const name of api.properties) assert(tokens.has(name), `${file}: missing ${name}`)
+      }
       const links = linkTargets(section)
       for (const url of [...(api.links ?? []), ...(examples[api.examples] ?? [])]) assert(links.has(url), `${file}: missing link ${url}`)
     }
@@ -200,18 +184,17 @@ function checkOpenApi(tree, locale, apis, channels, examples) {
   }
 }
 
-function checkSocketDoc(tree, channels, stationFields) {
+function checkSocketDoc(tree, isStationGuide) {
   const tokens = identifiers(tree)
   const urls = declaredUrls(tree)
-  const packets = stationFields ? seisMessageFields : messageFields
+  const packets = isStationGuide ? seisMessageFields : messageFields
   const seen = new Set()
   const commands = new Map()
   let packet
   for (const node of tree.children) {
-    if (node.type === 'heading')
-      packet = ['heartbeat', 'pong'].find(name => new RegExp(`\\b${name}\\b`).test(text(node)))
+    if (node.type === 'heading') packet = text(node).match(/\b(heartbeat|pong)\b/)?.[1]
     if (node.type !== 'table') continue
-    if (!stationFields && node.children.slice(1).some(row => row.children.length === 3 && /^query_/.test(text(row.children[2])))) {
+    if (!isStationGuide && node.children.slice(1).some(row => row.children[2] && text(row.children[2]).startsWith('query_'))) {
       for (const row of node.children.slice(1)) {
         const [source, url, command] = row.children.map(cell => text(cell).trim())
         assert(source && url.startsWith(socketOrigin) && !commands.has(url), `invalid or duplicate subscription ${url}`)
@@ -219,10 +202,10 @@ function checkSocketDoc(tree, channels, stationFields) {
       }
       continue
     }
-    const observation = stationFields && node.children.slice(1).some(row => identifiers(row.children[0]).has('PGA'))
+    const observation = isStationGuide && node.children.slice(1).some(row => identifiers(row.children[0]).has('PGA'))
     const role = packet ?? (observation ? 'observation' : 'common')
-    const schema = role === 'observation' ? stationFields : packets[role]
-    if (!schemaTable(node, schema)) continue
+    const schema = role === 'observation' ? seisFields : packets[role]
+    if (!schemaTable(node)) continue
     assert(!seen.has(role), `duplicate ${role} table`)
     seen.add(role)
     const values = packet ? { type: [packet] } : {}
@@ -239,18 +222,19 @@ function checkSocketDoc(tree, channels, stationFields) {
       }
     }
   }
-  assert.deepEqual(seen, new Set([...Object.keys(packets), ...(stationFields ? ['observation'] : [])]), 'message tables')
+  assert.deepEqual(seen, new Set([...Object.keys(packets), ...(isStationGuide ? ['observation'] : [])]), 'message tables')
   assert(tokens.has('ping'), 'missing ping command')
-  if (stationFields) {
+  if (isStationGuide) {
     assert.deepEqual([...urls].filter(url => url.startsWith('wss://')), ['wss://seisjs.wolfx.jp/all_seis'], 'SeisJS endpoint')
     return
   }
-  assert.deepEqual(commands, new Map(Object.entries(channels).map(([feed, command]) => [socketOrigin + feed, command])), 'WebSocket endpoint and query command pairs')
+  assert.deepEqual(commands, new Map(Object.entries(subscriptions).map(([feed, command]) => [socketOrigin + feed, command])), 'WebSocket endpoint and query command pairs')
   assert(urls.has(aggregate), 'missing aggregate endpoint')
   assert.match(text(tree), /\b400\b/, 'missing unknown-source handshake status')
   const filterCounts = []
+  const validCommands = new Set(commands.values())
   for (const token of tokens) {
-    if (token.startsWith('query_')) assert([...commands.values()].includes(token), `unknown query command ${token}`)
+    if (token.startsWith('query_')) assert(validCommands.has(token), `unknown query command ${token}`)
   }
   for (const token of urls) {
     if (!token.startsWith('wss://') || commands.has(token) || token === aggregate) continue
@@ -258,45 +242,55 @@ function checkSocketDoc(tree, channels, stationFields) {
     assert.equal(`${url.origin}${url.pathname}`, aggregate, `unknown WebSocket endpoint ${token}`)
     assert.deepEqual([...url.searchParams.keys()], ['exclude'], `unsupported filter in ${token}`)
     const excluded = url.searchParams.get('exclude').split(',')
-    assert(excluded.every(feed => Object.hasOwn(channels, feed)), `unknown exclusion in ${token}`)
+    assert(excluded.every(feed => Object.hasOwn(subscriptions, feed)), `unknown exclusion in ${token}`)
     filterCounts.push(new Set(excluded).size)
   }
   assert(filterCounts.includes(1) && filterCounts.some(count => count > 1), 'missing single/multiple exclusion examples')
 }
 
-export function auditPage(markdown, locale, document, { apis = httpApis, channels = subscriptions, stationFields = seisFields, examples = {} } = {}) {
-  assert(!markdown.includes('seis_list.json'), 'retired SeisJS station list API')
+function checkRedistributionTerms(tree, locale) {
+  // Keep the product, transport and permission boundary together in the same clause.
+  const clause = sections(tree).find(section => identifiers(section).has('jma_eew'))
+  assert(clause, 'missing JMA redistribution terms')
+  const body = text(clause).replace(/\s+/g, ' ')
+  for (const term of ['Wolfx Project', 'HTTP', 'WebSocket', 'all_eew']) assert(body.includes(term), `JMA redistribution terms: missing ${term}`)
+  assert.doesNotMatch(body, /jma_tsunami|jma_special_eq|jma_earthquake_detail/)
+  const permissions = {
+    ja: [/対象はこの API のデータに限り/, /独立して利用できるデータ源.*事前の明示的な許諾が必要/, /表示・通知.*個別の許諾を要しません/, /既存の有効な個別許諾.*撤回又は拡張されることはありません/],
+    zh: [/此项限制仅针对该 API 的数据/, /独立使用的数据源.*事先取得运营者的明确授权/, /向最终用户展示、通知.*无须取得个别授权/, /已有的有效个别授权.*不会仅因本次修订而被撤销或扩大/],
+    en: [/restriction applies only to this API's data/, /third parties can use independently.*prior express permission/, /end users.*require no individual permission/, /Existing valid individual permissions.*neither revokes nor expands/],
+  }
+  for (const rule of permissions[locale]) assert.match(body, rule)
+}
+
+export function auditPage(markdown, locale, document, examples = {}) {
   const { data, tree } = parsePage(markdown)
-  const directory = document.split('/')[0]
+  const directory = document.includes('/') ? document.split('/')[0] : 'landing'
   assert.equal(data.locale, locale, 'frontmatter locale')
-  assert(['docs', 'legal', 'mc', 'landing'].includes(data.layout), 'frontmatter layout')
-  if (['docs', 'legal', 'mc'].includes(directory)) assert.equal(data.layout, directory, 'frontmatter layout')
+  assert.equal(data.layout, directory, 'frontmatter layout')
   for (const name of ['title', 'description']) assert(typeof data[name] === 'string' && data[name].trim(), `missing ${name}`)
   const date = new Date(data.updated)
   assert(/^\d{4}-\d{2}-\d{2}$/.test(data.updated) && Number.isFinite(date.getTime()) && date.toISOString().startsWith(data.updated), 'invalid updated date')
-  assert(tree.children.length && text(tree).trim(), 'empty document')
+  assert(text(tree).trim(), 'empty document')
   const prefix = locale === 'ja' ? '' : `/${locale}`
-  const links = linkTargets(tree)
   const requiredLinks = {
     'docs/open-api.md': [`${prefix}/legal/privacy`, `${prefix}/legal/terms`, `${prefix}/docs/websocket`],
     'docs/websocket.md': [`${prefix}/docs/open-api`, 'https://api.wolfx.jp'],
     'legal/terms.md': [`${prefix}/legal/privacy`],
   }
-  for (const link of requiredLinks[document] ?? []) assert(links.has(link), `missing link ${link}`)
-  if (directory === 'legal') {
-    const paragraphs = []
-    visit(tree, 'paragraph', (node) => {
-      paragraphs.push(text(node).trim())
-    })
-    assert(paragraphs.some(Boolean), 'missing policy body')
+  if (requiredLinks[document]) {
+    const links = linkTargets(tree)
+    for (const link of requiredLinks[document]) assert(links.has(link), `missing link ${link}`)
   }
-  if (document === 'docs/open-api.md') checkOpenApi(tree, locale, apis, channels, examples)
-  if (document === 'docs/websocket.md') checkSocketDoc(tree, channels)
-  if (document === 'docs/seisjs-api.md') checkSocketDoc(tree, channels, stationFields)
-  return tree
+  if (directory === 'legal')
+    assert(tree.children.some(node => node.type === 'paragraph' && text(node).trim()), 'missing policy body')
+  if (document === 'legal/terms.md') checkRedistributionTerms(tree, locale)
+  if (document === 'docs/open-api.md') checkOpenApi(tree, locale, examples)
+  if (document === 'docs/websocket.md') checkSocketDoc(tree, false)
+  if (document === 'docs/seisjs-api.md') checkSocketDoc(tree, true)
 }
 
-export async function auditContent(root) {
+async function auditContent(root) {
   const examples = {}
   for (const { examples: directory } of Object.values(httpApis)) {
     if (!directory) continue
@@ -321,31 +315,25 @@ export async function auditContent(root) {
       assert(samples.some(example => example.status === 'active' && example.observations.length), 'missing tsunami observations example')
     }
   }
-  let base
-  let pages = 0
+  const base = await markdownFiles(join(root, 'content/ja'))
+  for (const required of ['docs/open-api.md', 'docs/websocket.md', 'docs/seisjs-api.md', 'legal/privacy.md', 'legal/terms.md'])
+    assert(base.includes(required), `missing ${required}`)
   for (const locale of locales) {
     const dir = join(root, 'content', locale)
-    const entries = await readdir(dir, { recursive: true, withFileTypes: true })
-    const paths = entries.filter(entry => entry.isFile() && entry.name.endsWith('.md')).map(entry => relative(dir, join(entry.parentPath, entry.name)).split(sep).join('/'))
-    for (const required of ['docs/open-api.md', 'docs/websocket.md', 'docs/seisjs-api.md', 'legal/privacy.md', 'legal/terms.md'])
-      assert(paths.includes(required), `${locale}: missing ${required}`)
-    if (base) assert.deepEqual(new Set(paths), base, `${locale}: translated pages`)
-    else base = new Set(paths)
-    for (const document of paths) {
+    if (locale !== 'ja') assert.deepEqual(await markdownFiles(dir), base, `${locale}: translated pages`)
+    for (const document of base) {
       try {
-        auditPage(await readFile(join(dir, document), 'utf8'), locale, document, { examples })
+        auditPage(await readFile(join(dir, document), 'utf8'), locale, document, examples)
       }
       catch (cause) {
         throw new Error(`${locale}/${document}: ${cause.message}`, { cause })
       }
-      pages++
     }
   }
-  return pages
+  return base.length * locales.length
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const root = fileURLToPath(new URL('../', import.meta.url))
-  const count = await auditContent(root)
+if (import.meta.main) {
+  const count = await auditContent(join(import.meta.dirname, '..'))
   console.log(`PASS ${count} Markdown pages, three locales, public API fields and types, WebSocket commands, message schemas and JSON examples.`)
 }

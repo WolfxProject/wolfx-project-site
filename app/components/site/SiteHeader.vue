@@ -1,34 +1,11 @@
 <script setup lang="ts">
 const { sitePath, tr } = useSiteContext()
-const route = useRoute()
-const mobileOpen = ref(false)
-const menuButton = useTemplateRef<HTMLButtonElement>('menuButton')
-const mobileNavigation = useTemplateRef<{
-  open: () => Promise<void>
-  close: () => void
-}>('mobileNavigation')
-
 const navigation = computed(() => [
   { label: tr('nav.home'), to: sitePath('/') },
   { label: tr('nav.projects'), to: sitePath('/projects') },
   { label: tr('nav.docs'), to: sitePath('/docs/open-api') },
   { label: tr('nav.donate'), to: sitePath('/donate') },
 ])
-
-watch(() => route.path, () => {
-  mobileNavigation.value?.close()
-})
-
-async function openMobileNavigation() {
-  mobileOpen.value = true
-  await mobileNavigation.value?.open()
-}
-
-async function handleMobileNavigationClose() {
-  mobileOpen.value = false
-  await nextTick()
-  menuButton.value?.focus()
-}
 </script>
 
 <template>
@@ -79,25 +56,8 @@ async function handleMobileNavigationClose() {
         <DocsSearch />
         <ThemeSwitcher />
         <LanguageSwitcher />
-        <button
-          ref="menuButton"
-          class="icon-button mobile-menu-button"
-          type="button"
-          :aria-label="tr('nav.menu')"
-          :title="tr('nav.menu')"
-          :aria-expanded="mobileOpen"
-          aria-controls="mobile-navigation"
-          @click="openMobileNavigation"
-        >
-          <UIcon name="i-lucide-menu" />
-        </button>
+        <MobileNavigation :navigation="navigation" />
       </div>
     </div>
-    <MobileNavigation
-      id="mobile-navigation"
-      ref="mobileNavigation"
-      :navigation="navigation"
-      @close="handleMobileNavigationClose"
-    />
   </header>
 </template>

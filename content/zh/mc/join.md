@@ -2,7 +2,6 @@
 title: "加入 Wolfx Survival"
 description: "Wolfx Survival 服务器地址和加入说明。"
 locale: zh
-availableLocales: [zh, ja, en]
 layout: mc
 updated: 2026-11-25
 ---
@@ -13,7 +12,7 @@ updated: 2026-11-25
 在 Minecraft 的多人游戏中添加下方服务器地址。
 ::
 
-::content-section{width="reading"}
+::content-section
 ::mc-server-address{title="服务器地址" copy-label="复制服务器地址"}
 ::
 

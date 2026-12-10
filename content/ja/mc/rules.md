@@ -2,7 +2,6 @@
 title: "Wolfx Survival サーバールール"
 description: "Wolfx Survival のサーバールール、違反時の処分と通報方法。"
 locale: ja
-availableLocales: [zh, ja, en]
 layout: mc
 updated: 2026-01-06
 ---
@@ -11,7 +10,7 @@ updated: 2026-01-06
 # サーバールール
 ::
 
-::content-section{width="reading"}
+::content-section
 ## 1. 総則
 
 Wolfx Survival は、自由度の高いバニラサバイバルを中心とするサーバーです。プレイヤーの創造性、遊び方、通常のコミュニケーションを尊重し、**明確なルール違反がない限り、運営は介入しません**。
@@ -24,7 +23,7 @@ Wolfx Survival は、自由度の高いバニラサバイバルを中心とす�
 
 公開チャット、個人チャット、看板、本など、いかなる方法でも他のサーバーを宣伝したり、他のサーバーへ誘導したりする行為を禁止します。
 
-::content-notice{type="danger" title="処分"}
+::content-notice{title="処分"}
 アカウントを永久BAN
 ::
 

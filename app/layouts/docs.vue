@@ -3,20 +3,12 @@ import type { WolfxContentPage } from '~/types/site'
 
 defineProps<{
   page: WolfxContentPage
-  isFallback?: boolean
 }>()
 </script>
 
 <template>
   <div class="site-shell docs-layout">
     <SiteHeader />
-    <div
-      v-if="isFallback"
-      class="fallback-banner"
-      role="status"
-    >
-      {{ $t('docs.fallback') }}
-    </div>
     <div class="docs-mobile-nav">
       <details>
         <summary>

@@ -2,7 +2,6 @@
 title: "Wolfx Survival 服务器游玩规则"
 description: "Wolfx Survival 的游玩规则、违规处罚和举报说明。"
 locale: zh
-availableLocales: [zh, ja, en]
 layout: mc
 updated: 2026-01-06
 ---
@@ -11,7 +10,7 @@ updated: 2026-01-06
 # 服务器规则
 ::
 
-::content-section{width="reading"}
+::content-section
 ## 一、总则
 
 Wolfx Survival 是一个以高自由度原版生存为核心的服务器。我们尊重玩家的创造力、游玩方式以及正常的交流行为，**除明确违反规则的情况外，服务器管理不会进行干预**。
@@ -24,7 +23,7 @@ Wolfx Survival 是一个以高自由度原版生存为核心的服务器。我�
 
 包括但不限于在公共聊天、私聊、告示牌、书籍等任何形式中，宣传或引导玩家前往其他服务器。
 
-::content-notice{type="danger" title="处罚"}
+::content-notice{title="处罚"}
 永久封禁账号
 ::
 

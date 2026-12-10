@@ -1,14 +1,11 @@
-import type { WolfxLocale } from '~/types/site'
+import type { WolfxLocale } from '~~/shared/site-routes'
+import { isMcPath, publicPath, unlocalize } from '~~/shared/site-routes'
 
 export function useSiteContext() {
   const route = useRoute()
   const { t } = useI18n()
-  const { localize, unlocalize } = usePublicPath()
-
-  const isWolfxMc = computed(() => {
-    const path = unlocalize(route.path)
-    return path === '/mc' || path.startsWith('/mc/')
-  })
+  const basePath = computed(() => unlocalize(route.path))
+  const isWolfxMc = computed(() => isMcPath(basePath.value))
 
   const displayLocale = computed<WolfxLocale>(() => {
     const prefix = route.path.split('/')[1]
@@ -18,7 +15,7 @@ export function useSiteContext() {
   })
 
   function sitePath(path: string) {
-    return localize(path, displayLocale.value)
+    return publicPath(path, displayLocale.value, route.path.startsWith('/zh/'))
   }
 
   function tr(key: string, values: Record<string, string | number> = {}) {
@@ -26,6 +23,7 @@ export function useSiteContext() {
   }
 
   return {
+    basePath,
     displayLocale,
     isWolfxMc,
     sitePath,

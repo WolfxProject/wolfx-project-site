@@ -6,7 +6,7 @@ interface CopyButtonProps {
 
 const props = defineProps<CopyButtonProps>()
 const { tr } = useSiteContext()
-const state = ref<'idle' | 'copying' | 'copied' | 'failed'>('idle')
+const state = ref<'unmounted' | 'idle' | 'copying' | 'copied' | 'failed'>('unmounted')
 let timer: ReturnType<typeof setTimeout> | undefined
 
 const feedback = computed(() => {
@@ -23,9 +23,6 @@ const buttonLabel = computed(() => {
 })
 
 async function copy() {
-  if (!import.meta.client || state.value !== 'idle')
-    return
-
   state.value = 'copying'
   try {
     if (navigator.clipboard?.writeText) {
@@ -56,14 +53,15 @@ async function copy() {
     state.value = 'failed'
   }
 
-  if (timer)
-    clearTimeout(timer)
   timer = setTimeout(() => (state.value = 'idle'), 2200)
 }
 
+onMounted(() => {
+  state.value = 'idle'
+})
+
 onBeforeUnmount(() => {
-  if (timer)
-    clearTimeout(timer)
+  clearTimeout(timer)
 })
 </script>
 

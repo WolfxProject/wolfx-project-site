@@ -3,7 +3,7 @@ title: "Wolfx Project Privacy Policy"
 description: "How Wolfx Project handles information across its public services."
 locale: en
 layout: legal
-updated: 2026-12-10
+updated: 2026-11-30
 source: privacy_policy_en.html
 ---
 Wolfx Project (the “Project”) is an independently operated, unofficial project. This Policy explains how the Project handles information on its main website and through its public APIs, WebSocket services, SeisJS, and services that distribute or display earthquake and tsunami information (the “Services”).
@@ -48,7 +48,7 @@ The Services may use the following third-party services or categories of service
 - **Cloudflare**: DNS, content delivery, reverse proxy, security, and network error reporting. Depending on the deployment environment, this website distributes static files through Workers Assets, and the Worker only handles requests as needed for static-file delivery. During communications, Cloudflare may receive IP addresses, HTTP headers, User-Agent, Referrer, cookies or identifiers, and communications and error information, and may independently process access and security logs. Retention depends on Cloudflare-side settings, contracts, and applicable policies, so this Policy does not promise a fixed number of days.
 - **Cloudflare performance measurement**: when visiting the main website, the browser may load a measurement script from `static.cloudflareinsights.com`. The script sends the page URL and performance data, such as how long the page takes to display and load, to Cloudflare through `wolfx.jp/cdn-cgi/rum`.
 - **Third-party reverse-geocoding services**: only when a user uses the relevant location or reverse-geocoding feature, SeisJS uses BigDataCloud as the primary reverse-geocoding service for Browser GPS and uses GeoNames as a fallback for GPS location and to reverse-geocode manually entered or stored coordinates. These services may receive precise latitude and longitude, a language parameter, and ordinary network-connection metadata such as the IP address and HTTP headers. Each third party's processing of information is also governed by its own privacy policy.
-- **External links**: opening a link on the main website to GitHub (source code, downloads, and documentation), Seismic Stations Viewer, the donation platform Afdian, or another external site connects the browser to that site. After leaving this website, the destination processes information under its own privacy policy.
+- **External links**: opening a link on the main website to GitHub, Seismic Stations Viewer, the donation platform Afdian, or another external site connects the browser to that site. After leaving this website, the destination processes information under its own privacy policy.
 
 The main website (`wolfx.jp`) serves its own fonts and does not load behavioral-tracking scripts, advertising, or promotional iframes. Site search queries a build-time static index in the browser and does not send search terms to an external search provider or a Project search API.
 

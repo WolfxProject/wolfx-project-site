@@ -3,11 +3,9 @@ import type { WolfxContentPage } from '~/types/site'
 
 const props = defineProps<{
   page: WolfxContentPage
-  isFallback?: boolean
 }>()
 
-const tocLinks = computed(() => (props.page.body.toc?.links ?? [])
-  .map(({ id, text, depth }) => ({ id, text, depth })))
+const tocLinks = computed(() => props.page.body.toc?.links ?? [])
 </script>
 
 <template>
@@ -19,13 +17,6 @@ const tocLinks = computed(() => (props.page.body.toc?.links ?? [])
         class="legal-main"
         tabindex="-1"
       >
-        <div
-          v-if="isFallback"
-          class="fallback-banner"
-          role="status"
-        >
-          {{ $t('docs.fallback') }}
-        </div>
         <header class="document-header legal-header">
           <h1>{{ page.title }}</h1>
           <p

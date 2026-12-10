@@ -2,7 +2,6 @@
 title: "Wolfx Survival"
 description: "Wolfx Survival 是一个免费开放的 Minecraft 原版生存服务器。地图自 2019 年开服以来一直保留。"
 locale: zh
-availableLocales: [zh, ja, en]
 layout: mc
 updated: 2026-11-25
 ---

@@ -47,7 +47,6 @@
     "previous": "前へ",
     "next": "次へ",
     "backToTop": "ページ上部へ",
-    "fallback": "このページの翻訳がないため、日本語版を表示しています。",
     "tableScroll": "横にスクロールして表全体を表示",
     "pagination": "前後のドキュメント"
   },
