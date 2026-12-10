@@ -3,7 +3,7 @@ title: "Wolfx Project"
 description: "Wolfx Project の地震情報・緊急地震速報 API、SeisJS の観測データ、気象情報と IP アドレス照会。"
 locale: ja
 layout: landing
-updated: 2026-12-01
+updated: 2026-12-10
 ---
 
 ::hero-section{title="Wolfx Project" primary-label="API ドキュメント" primary-href="/docs/open-api" secondary-label="プロジェクトを見る" secondary-href="/projects"}
@@ -27,7 +27,7 @@ SeisJS の観測点ごとに、観測値や波形を見られます。
 :::
 ::
 
-## 開発者向けドキュメント
+## 開発者向けリソース
 
 ::service-links
 :::service-link{title="Open API" href="/docs/open-api" icon="i-lucide-braces"}
@@ -35,5 +35,8 @@ SeisJS の観測点ごとに、観測値や波形を見られます。
 :::
 :::service-link{title="WebSocket" href="/docs/websocket" icon="i-lucide-radio-tower"}
 接続先、配信の絞り込み、クエリコマンド
+:::
+:::service-link{title="オープンソース" href="/projects#open-source" icon="i-lucide-file-code"}
+地震情報の通知アプリ、衛星通報受信システム、電文解析ツール
 :::
 ::

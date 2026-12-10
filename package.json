@@ -3,7 +3,7 @@
   "version": "3.0.0",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.26.0",
+  "packageManager": "pnpm@12.28.0",
   "engines": {
     "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
   },
@@ -32,7 +32,7 @@
     "cf:deploy": "pnpm typecheck && pnpm lint && pnpm content:audit && pnpm generate && pnpm check && wrangler deploy --config wrangler.jsonc"
   },
   "dependencies": {
-    "@iconify-json/lucide": "^1.2.164",
+    "@iconify-json/lucide": "^1.2.165",
     "@nuxt/content": "^3.17.0",
     "@nuxt/ui": "^4.13.1",
     "@nuxtjs/i18n": "^10.8.0",
@@ -50,7 +50,7 @@
     "debug": "^4.4.3",
     "eslint": "^10.16.0",
     "extend": "^3.0.2",
-    "oxc-parser": "^0.161.0",
+    "oxc-parser": "^0.162.0",
     "parse5": "^8.1.1",
     "rehype-raw": "^7.0.0",
     "remark-emoji": "^5.0.2",
@@ -66,6 +66,6 @@
     "unist-util-visit": "^5.2.0",
     "unplugin": "^3.7.0",
     "vue-tsc": "^3.4.1",
-    "wrangler": "4.171.0"
+    "wrangler": "4.172.1"
   }
 }

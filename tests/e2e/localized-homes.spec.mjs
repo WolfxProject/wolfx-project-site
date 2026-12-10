@@ -74,7 +74,7 @@ test('localized home survives direct entry, reload, language switching and histo
   expect(problems).toEqual([])
 })
 
-test('home and Projects render the current service cards in order without external requests', async ({ page, baseURL }) => {
+test('home and Projects render the service cards and open-source catalog without external requests', async ({ page, baseURL }) => {
   test.setTimeout(60_000)
   const origin = new URL(baseURL).origin
   const externalRequests = []
@@ -86,17 +86,25 @@ test('home and Projects render the current service cards in order without extern
     return route.abort()
   })
 
+  const releases = '/releases/latest'
+  const projects = [
+    ['MCEEW', releases],
+    ['SCEEW', releases],
+    ['HoshiGuard', '/blob/main/docs/deployment.md'],
+    ['EEWParser-Rust', '/blob/main/README.md#クイックスタート'],
+  ]
+  const serviceTitles = ['Wolfx Open API', 'Wolfx SeisJS', 'Seismic Stations Viewer']
   for (const [prefix, statusTitle] of [['', 'サービスの稼働状況'], ['/zh', '服务状态'], ['/en', 'Service Status']]) {
-    for (const [path, lastTitle, lastLink] of [
-      [`${prefix}/`, statusTitle, 'https://status.wolfx.jp'],
-      [`${prefix}/projects`, 'GitHub', 'https://github.com/WolfxProject'],
-    ]) {
+    const projectPath = `${prefix}/projects`
+    for (const path of [`${prefix}/`, projectPath]) {
       expect((await page.goto(path, { waitUntil: 'networkidle' }))?.ok(), path).toBeTruthy()
-      const cards = page.locator('.project-grid .project-card')
-      await expect(cards.locator('.project-card__title'), path).toHaveText([
-        'Wolfx Open API', 'Wolfx SeisJS', 'Seismic Stations Viewer', lastTitle,
-      ])
-      const links = [`${prefix}/docs/open-api`, 'https://seis.wolfx.jp/', 'https://ssv.wolfx.jp', lastLink]
+      const isHome = path !== projectPath
+      const grid = page.locator(isHome ? '.project-grid' : '.project-grid--services')
+      const cards = grid.locator('.project-card')
+      await expect(cards.locator('h3'), path).toHaveText(isHome ? [...serviceTitles, statusTitle] : serviceTitles)
+      const links = [`${prefix}/docs/open-api`, 'https://seis.wolfx.jp/', 'https://ssv.wolfx.jp']
+      if (isHome)
+        links.push('https://status.wolfx.jp')
       for (const [index, href] of links.entries())
         await expect(cards.nth(index).locator('a'), path).toHaveAttribute('href', href)
 
@@ -108,6 +116,30 @@ test('home and Projects render the current service cards in order without extern
         await expect(img, path).toHaveAttribute('src', `/images/cards/${filename}`)
         await img.scrollIntoViewIfNeeded()
         await expect.poll(() => img.evaluate(element => element.naturalWidth), { message: `${path}: ${filename}` }).toBeGreaterThan(0)
+      }
+
+      if (isHome) {
+        await page.locator(`main a[href="${projectPath}#open-source"]`).click()
+        await expect(page).toHaveURL(new RegExp(`${projectPath}#open-source$`))
+        await expect(page.locator('h2#open-source')).toBeVisible()
+      }
+      else {
+        const catalog = page.locator('section[aria-labelledby="open-source"]')
+        await expect(page.locator('main h1')).toHaveCount(1)
+        await expect(page.locator('main h2')).toHaveCount(2)
+        await expect(catalog.locator('h3')).toHaveText(projects.map(([name]) => name))
+        await expect(catalog.locator('header a')).toHaveAttribute('href', 'https://github.com/WolfxProject')
+        for (const [name, actionPath] of projects) {
+          const repo = `https://github.com/TenkyuChimata/${name}`
+          const actions = catalog.locator(`#${name.toLowerCase()} .project-card__actions a`)
+          await expect(actions).toHaveCount(2)
+          await expect(actions.first()).toHaveAttribute('href', `${repo}${actionPath}`)
+          await expect(actions.last()).toHaveAttribute('href', repo)
+        }
+        const appIcon = catalog.locator('#sceew img')
+        await expect(appIcon).toHaveAttribute('src', '/images/cards/SCEEW.webp')
+        await appIcon.scrollIntoViewIfNeeded()
+        await expect.poll(() => appIcon.evaluate(element => element.naturalWidth)).toBe(48)
       }
     }
   }

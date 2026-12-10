@@ -3,7 +3,7 @@ title: "Wolfx Project"
 description: "Earthquake reports and early warnings from the Wolfx Open API, observations from SeisJS stations, plus weather data and IP address lookups."
 locale: en
 layout: landing
-updated: 2026-12-01
+updated: 2026-12-10
 ---
 
 ::hero-section{title="Wolfx Project" primary-label="API documentation" primary-href="/en/docs/open-api" secondary-label="View projects" secondary-href="/en/projects"}
@@ -27,7 +27,7 @@ Check uptime and reported incidents across Wolfx services.
 :::
 ::
 
-## Developer documentation
+## Developer resources
 
 ::service-links
 :::service-link{title="Open API" href="/en/docs/open-api" icon="i-lucide-braces"}
@@ -35,5 +35,8 @@ Earthquake reports, weather, IP lookups, and server time
 :::
 :::service-link{title="WebSocket" href="/en/docs/websocket" icon="i-lucide-radio-tower"}
 Feed URLs, filters, and query commands
+:::
+:::service-link{title="Open source" href="/en/projects#open-source" icon="i-lucide-file-code"}
+Notification apps, a satellite alert receiver, and bulletin parsing tools
 :::
 ::

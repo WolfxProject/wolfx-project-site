@@ -10,7 +10,7 @@ const outputFile = path.join(root, 'public/search-index.json')
 const locales = ['ja', 'zh', 'en']
 
 const inlineContainers = new Set(['heading', 'paragraph', 'tableCell', 'strong', 'emphasis', 'delete', 'link'])
-const visibleProp = /^(?:(?:.*-)?(?:title|label|description)|address|action|network|method)$/
+const visibleProp = /^(?:(?:.*-)?(?:title|label|description)|subtitle|address|action|network|method)$/
 
 function searchableContent(tree) {
   const headings = []

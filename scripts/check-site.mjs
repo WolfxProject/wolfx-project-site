@@ -372,6 +372,10 @@ else {
       ['docs/seisjs-api', 'PGA_EW'],
       ['docs/open-api', 'https://api.wolfx.jp/jma_eew.json'],
       ['projects', 'Seismic Stations Viewer'],
+      ['projects', 'MCEEW'],
+      ['projects', 'SCEEW'],
+      ['projects', 'HoshiGuard'],
+      ['projects', 'EEWParser-Rust'],
     ]) {
       const entry = index.find(entry => entry.path === publicRoute(prefix, route))
       if (!entry?.text.includes(term))

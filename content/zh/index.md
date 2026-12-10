@@ -3,7 +3,7 @@ title: "Wolfx Project"
 description: "Wolfx Project 的地震预警和地震信息 API、SeisJS 测站数据，以及气象信息和 IP 地址查询。"
 locale: zh
 layout: landing
-updated: 2026-12-01
+updated: 2026-12-10
 ---
 
 ::hero-section{title="Wolfx Project" primary-label="API 文档" primary-href="/zh/docs/open-api" secondary-label="查看项目" secondary-href="/zh/projects"}
@@ -27,7 +27,7 @@ Wolfx Project 免费提供地震数据 API。
 :::
 ::
 
-## 开发者文档
+## 开发者资源
 
 ::service-links
 :::service-link{title="Open API" href="/zh/docs/open-api" icon="i-lucide-braces"}
@@ -35,5 +35,8 @@ Wolfx Project 免费提供地震数据 API。
 :::
 :::service-link{title="WebSocket" href="/zh/docs/websocket" icon="i-lucide-radio-tower"}
 订阅地址、过滤参数和查询命令
+:::
+:::service-link{title="开源项目" href="/zh/projects#open-source" icon="i-lucide-file-code"}
+地震信息通知应用、卫星通报接收系统和电文解析工具
 :::
 ::
