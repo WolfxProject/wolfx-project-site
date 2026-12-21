@@ -3,7 +3,7 @@ title: "Wolfx Open API reference"
 description: "HTTP endpoints and response fields for earthquake reports, early warnings, tsunami bulletins, and weather data. Selected feeds also support WebSocket subscriptions."
 locale: en
 layout: docs
-updated: 2026-11-30
+updated: 2026-12-21
 source: apidoc_en.html
 ---
 ## Wolfx Open API Usage Guidelines
@@ -421,11 +421,11 @@ Looks up the location of the caller’s IP address or an address you specify.
 **HTTP GET**
 
 ```text
-https://api.wolfx.jp/geoip.php
+https://api.wolfx.jp/geoip
 ```
 
 ```text
-https://api.wolfx.jp/geoip.php?ip=<IP address>
+https://api.wolfx.jp/geoip?ip=<IP address>
 ```
 
 | Field | Description |
@@ -467,7 +467,7 @@ Returns the caller’s public IP address as plain text.
 **HTTP GET**
 
 ```text
-https://api.wolfx.jp/ip.php
+https://api.wolfx.jp/ip
 ```
 
 ## Random Anime Image Retrieval JPEG API
@@ -477,11 +477,11 @@ Returns a random anime image.
 **HTTP GET**
 
 ```text
-https://api.wolfx.jp/img.php
+https://api.wolfx.jp/img
 ```
 
 ```text
-https://api.wolfx.jp/img.php?return=<img/json>
+https://api.wolfx.jp/img?return=<img/json>
 ```
 
 ## API Status

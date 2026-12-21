@@ -7,13 +7,14 @@ async function publishedGuide(name) {
   return readFile(new URL(`../content/en/docs/${name}.md`, import.meta.url), 'utf8')
 }
 
-test('the HTTP contract catches renamed wire fields, omitted values and unsupported query parameters', async () => {
+test('the HTTP contract catches renamed wire fields, omitted values and unsupported query parameters or values', async () => {
   const guide = await publishedGuide('open-api')
   const check = markdown => auditPage(markdown, 'en', 'docs/open-api.md')
   assert.throws(() => check(guide.replaceAll('`Magunitude`', '`Magnitude`')), /duplicate field Magnitude/)
   const missingRange = guide.replace(/^(\s*\|\s*`max_lpgm`\s*\|).*$/m, '$1 Long-period class, or an empty string (string) |')
   assert.throws(() => check(missingRange), /max_lpgm: missing 0/)
-  assert.throws(() => check(guide.replace('geoip.php?ip=', 'geoip.php?address=')), /unsupported query parameter/)
+  assert.throws(() => check(guide.replace('/geoip?ip=', '/geoip?address=')), /unsupported query parameter/)
+  assert.throws(() => check(guide.replace('/img?return=<img/json>', '/img?return=png')), /unsupported query parameter or value/)
 })
 
 test('a valid WebSocket command still has to be paired with the correct feed', async () => {

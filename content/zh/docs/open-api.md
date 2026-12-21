@@ -3,7 +3,7 @@ title: "Wolfx Open API 使用指南"
 description: "通过 HTTP GET 查询地震、海啸、气象等数据。支持推送的数据源也可通过 WebSocket 订阅。"
 locale: zh
 layout: docs
-updated: 2026-11-30
+updated: 2026-12-21
 source: apidoc_zh.html
 ---
 ## Wolfx Open API 使用须知
@@ -445,11 +445,11 @@ https://api.wolfx.jp/weather_rank.json
 **HTTP GET**
 
 ```text
-https://api.wolfx.jp/geoip.php
+https://api.wolfx.jp/geoip
 ```
 
 ```text
-https://api.wolfx.jp/geoip.php?ip=<IP位址>
+https://api.wolfx.jp/geoip?ip=<IP位址>
 ```
 
 | 字段 | 说明 |
@@ -491,7 +491,7 @@ https://api.wolfx.jp/ntp.json
 **HTTP GET**
 
 ```text
-https://api.wolfx.jp/ip.php
+https://api.wolfx.jp/ip
 ```
 
 ## 随机动漫图片 API
@@ -501,11 +501,11 @@ https://api.wolfx.jp/ip.php
 **HTTP GET**
 
 ```text
-https://api.wolfx.jp/img.php
+https://api.wolfx.jp/img
 ```
 
 ```text
-https://api.wolfx.jp/img.php?return=<img/json>
+https://api.wolfx.jp/img?return=<img/json>
 ```
 
 ## API 状态

@@ -3,7 +3,7 @@ title: "Wolfx Open API 利用ガイド"
 description: "地震・津波・気象情報などの HTTP API の接続先、応答例、各フィールドの仕様。対応するデータは WebSocket でも購読できます。"
 locale: ja
 layout: docs
-updated: 2026-11-30
+updated: 2026-12-21
 source: apidoc.html
 ---
 ## Wolfx Open API ご利用にあたっての注意事項
@@ -421,11 +421,11 @@ https://api.wolfx.jp/weather_rank.json
 **HTTP GET**
 
 ```text
-https://api.wolfx.jp/geoip.php
+https://api.wolfx.jp/geoip
 ```
 
 ```text
-https://api.wolfx.jp/geoip.php?ip=<IPアドレス>
+https://api.wolfx.jp/geoip?ip=<IPアドレス>
 ```
 
 | フィールド | 説明 |
@@ -467,7 +467,7 @@ https://api.wolfx.jp/ntp.json
 **HTTP GET**
 
 ```text
-https://api.wolfx.jp/ip.php
+https://api.wolfx.jp/ip
 ```
 
 ## ランダムアニメ画像取得 JPEG API
@@ -477,11 +477,11 @@ https://api.wolfx.jp/ip.php
 **HTTP GET**
 
 ```text
-https://api.wolfx.jp/img.php
+https://api.wolfx.jp/img
 ```
 
 ```text
-https://api.wolfx.jp/img.php?return=<img/json>
+https://api.wolfx.jp/img?return=<img/json>
 ```
 
 ## API ステータス

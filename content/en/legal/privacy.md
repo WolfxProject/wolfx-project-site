@@ -17,7 +17,7 @@ This Policy applies to information received or handled by the Project through th
 - **Access and communications information**: IP address, request time, path and method, HTTP request headers, User-Agent, Referrer, response status, API and WebSocket request and connection metadata, and error, security, and access logs.
 - **Information provided by users**: content and contact details expressly submitted through email inquiries or other means.
 - **SeisJS information**: ground motion measurements calculated from device sensors, station location and region, station identifiers, settings, and connection information. A station’s location may come from browser geolocation with the user’s permission, manually entered coordinates, or coordinates saved on the device.
-- **IP address lookups**: on the Project’s `api.wolfx.jp` host, `ip.php` returns the public IP address of the connection. `geoip.php` looks up the region associated with that address or with an address the user supplies in the `ip` parameter. SeisJS uses this API to look up the region of its connection when its cached IP location is missing or has expired.
+- **IP address lookups**: on the Project’s `api.wolfx.jp` host, `/ip` returns the public IP address of the connection. `/geoip` looks up the region associated with that address or with an address the user supplies in the `ip` parameter. SeisJS uses this API to look up the region of its connection when its cached IP location is missing or has expired.
 
 Request content may be processed by a server to generate a response and complete a communication, but this does not mean that all processed content is retained. Some features cause the user’s browser or client to connect directly to a third-party service.
 

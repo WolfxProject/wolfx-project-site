@@ -106,10 +106,10 @@ export const httpApis = {
     fields: { number: 'ID ReportNum Latitude Longitude Magnitude Magunitude Depth', string: 'ReportTime OriginTime HypoCenter MaxIntensity' },
   },
   'weather_rank.json': { fields: { 'object': 'YYYYMMDDHH00', 'object[]': 'tempRank rainRank windSRank', 'string': 'md5' }, properties: ['province', 'city', 'value'] },
-  'geoip.php': { fields: { string: 'ip country_code country_name country_name_zh province_code province_name province_name_zh city city_zh', number: 'latitude longitude' }, parameters: { ip: 'address' } },
+  'geoip': { fields: { string: 'ip country_code country_name country_name_zh province_code province_name province_name_zh city city_zh', number: 'latitude longitude' }, parameters: { ip: 'address' } },
   'ntp.json': { fields: { string: 'JST CST str', number: 'int timestamp' } },
-  'ip.php': {},
-  'img.php': { parameters: { return: ['img', 'json'] } },
+  'ip': {},
+  'img': { parameters: { return: ['img', 'json'] } },
 }
 
 const peakFields = ['PGA', 'PGV', 'PGD'].flatMap(name => ['', '_EW', '_NS', '_UD'].flatMap(axis => [`${name}${axis}`, `Max_${name}${axis}`]))

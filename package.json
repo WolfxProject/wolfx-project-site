@@ -3,7 +3,7 @@
   "version": "3.0.0",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.28.0",
+  "packageManager": "pnpm@12.30.1",
   "engines": {
     "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
   },
@@ -30,25 +30,25 @@
     "cf:deploy": "pnpm typecheck && pnpm lint && pnpm content:audit && pnpm generate && pnpm check && wrangler deploy --config wrangler.jsonc"
   },
   "dependencies": {
-    "@iconify-json/lucide": "^1.2.165",
+    "@iconify-json/lucide": "^1.2.168",
     "@nuxt/content": "^3.17.0",
-    "@nuxt/ui": "^4.13.1",
+    "@nuxt/ui": "^4.13.3",
     "@nuxtjs/i18n": "^10.8.0",
-    "@nuxtjs/sitemap": "^9.3.0",
+    "@nuxtjs/sitemap": "^9.4.1",
     "nuxt": "^4.7.1",
-    "vue": "^3.5.47",
-    "vue-router": "^5.6.1",
+    "vue": "^3.5.48",
+    "vue-router": "^5.7.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@nuxt/eslint": "^1.17.0",
-    "@playwright/test": "1.65.2",
-    "@types/node": "^26.6.11",
+    "@playwright/test": "1.66.1",
+    "@types/node": "^26.6.12",
     "better-sqlite3": "^13.2.0",
     "debug": "^4.4.3",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "extend": "^3.0.2",
-    "oxc-parser": "^0.162.0",
+    "oxc-parser": "^0.163.0",
     "parse5": "^8.1.1",
     "rehype-raw": "^7.0.0",
     "remark-emoji": "^5.0.2",
@@ -60,7 +60,7 @@
     "typescript": "^6.0.3",
     "unified": "^11.0.5",
     "unist-util-visit": "^5.2.0",
-    "vue-tsc": "^3.4.1",
-    "wrangler": "4.172.1"
+    "vue-tsc": "^3.4.3",
+    "wrangler": "4.176.0"
   }
 }
