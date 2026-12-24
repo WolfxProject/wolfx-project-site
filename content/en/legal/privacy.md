@@ -3,7 +3,7 @@ title: "Wolfx Project Privacy Policy"
 description: "How Wolfx Project handles information across its public services."
 locale: en
 layout: legal
-updated: 2026-11-30
+updated: 2026-12-24
 source: privacy_policy_en.html
 ---
 Wolfx Project (the “Project”) is an independently operated, unofficial project. This Policy explains how the Project handles information on its main website and through its public APIs, WebSocket services, SeisJS, and services that distribute or display earthquake and tsunami information (the “Services”).
@@ -12,24 +12,26 @@ Wolfx Project (the “Project”) is an independently operated, unofficial proje
 
 This Policy applies to information received or handled by the Project through the Services. Third-party websites, applications, and services are governed by their own privacy policies.
 
+The Japanese version of this Policy is authoritative. The Simplified Chinese and English versions are translations. This does not limit your rights under applicable law.
+
 ## 2. Information We Handle
 
-- **Access and communications information**: IP address, request time, path and method, HTTP request headers, User-Agent, Referrer, response status, API and WebSocket request and connection metadata, and error, security, and access logs.
+- **Access and communications information**: IP address, request time, path and method, HTTP headers such as the user agent and referrer, response status, API and WebSocket request and connection details (such as subscription paths, filters, query commands, and connection IDs), and error, security, and access logs.
 - **Information provided by users**: content and contact details expressly submitted through email inquiries or other means.
-- **SeisJS information**: ground motion measurements calculated from device sensors, station location and region, station identifiers, settings, and connection information. A station’s location may come from browser geolocation with the user’s permission, manually entered coordinates, or coordinates saved on the device.
-- **IP address lookups**: on the Project’s `api.wolfx.jp` host, `/ip` returns the public IP address of the connection. `/geoip` looks up the region associated with that address or with an address the user supplies in the `ip` parameter. SeisJS uses this API to look up the region of its connection when its cached IP location is missing or has expired.
+- **SeisJS information**: ground motion measurements calculated from device sensors, station identifiers, authentication data, settings, and connection details. In public mode, SeisJS also processes location data from the browser with your permission, coordinates you enter or have saved on your device, and place names. Section 8 explains what is transmitted and made public.
+- **IP address lookups**: on the Project’s `api.wolfx.jp` host, `/ip` returns the public IP address of the connection. `/geoip` looks up the region associated with that address or with an address the user supplies in the `ip` parameter. In public mode, if geolocation fails and neither usable coordinates nor a valid cache entry is available, SeisJS may use Wolfx GeoIP to estimate the region of the connection.
 
 Request content may be processed by a server to generate a response and complete a communication, but this does not mean that all processed content is retained. Some features cause the user’s browser or client to connect directly to a third-party service.
 
 ## 3. Purposes of Use
 
-- To provide the websites, APIs, WebSocket services, SeisJS, and other features, and to transmit earthquake information and other responses;
+- To operate the websites, APIs, WebSocket services, and SeisJS, and to distribute earthquake and tsunami information and SeisJS observations;
 - To control access, protect security, prevent abuse, investigate faults, and restore service;
 - To measure performance, stability, and service use, and to maintain and improve the Services;
 - To look up place names from station coordinates and respond to IP address queries; and
 - To respond to inquiries and comply with obligations under applicable law.
 
-Where applicable law requires consent, the Project will obtain the necessary consent or request the relevant device permission.
+The Project obtains consent where required by law and separately requests any permissions needed to use device features.
 
 ## 4. Storage Location and Processing Outside Japan
 
@@ -45,30 +47,41 @@ The Project retains information only for as long as necessary for the purposes d
 
 The Services may use the following third-party services or categories of services:
 
-- **Cloudflare**: DNS, content delivery, reverse proxy, security, and network error reporting. Depending on the deployment environment, this website distributes static files through Workers Assets, and the Worker only handles requests as needed for static-file delivery. During communications, Cloudflare may receive IP addresses, HTTP headers, User-Agent, Referrer, cookies or identifiers, and communications and error information, and may independently process access and security logs. Retention depends on Cloudflare-side settings, contracts, and applicable policies, so this Policy does not promise a fixed number of days.
-- **Cloudflare performance measurement**: when visiting the main website, the browser may load a measurement script from `static.cloudflareinsights.com`. The script sends the page URL and performance data, such as how long the page takes to display and load, to Cloudflare through `wolfx.jp/cdn-cgi/rum`.
-- **Third-party reverse-geocoding services**: only when a user uses the relevant location or reverse-geocoding feature, SeisJS uses BigDataCloud as the primary reverse-geocoding service for Browser GPS and uses GeoNames as a fallback for GPS location and to reverse-geocode manually entered or stored coordinates. These services may receive precise latitude and longitude, a language parameter, and ordinary network-connection metadata such as the IP address and HTTP headers. Each third party's processing of information is also governed by its own privacy policy.
+- **Cloudflare** provides DNS, content delivery, reverse proxy, security, and network error reporting services. Where the site uses Workers Assets, the Worker handles only requests needed for static file delivery. Cloudflare may receive IP addresses, HTTP headers such as the user agent and referrer, cookies or identifiers, and communications and error information. It may process its own access and security logs. Retention depends on Cloudflare’s settings, contracts, and applicable policies.
+- **Cloudflare performance measurement**: depending on the site’s delivery settings, the browser may load a measurement script from `static.cloudflareinsights.com`. The script sends the page’s domain and path and performance data such as display and load times to Cloudflare through `wolfx.jp/cdn-cgi/rum`.
+- **SeisJS place-name lookups**: in public mode, SeisJS may request your location as soon as you open the page. With permission, the browser may update it periodically. To look up a place name from browser geolocation, the browser sends the latitude, longitude, and language setting to BigDataCloud. It sends them to GeoNames if BigDataCloud is unavailable or when using manually entered or saved coordinates. In addition to precise coordinates, these providers may receive your IP address and HTTP headers.
 - **External links**: opening a link on the main website to GitHub, Seismic Stations Viewer, the donation platform Afdian, or another external site connects the browser to that site. After leaving this website, the destination processes information under its own privacy policy.
 
-The main website (`wolfx.jp`) serves its own fonts and does not load behavioral-tracking scripts, advertising, or promotional iframes. Site search queries a build-time static index in the browser and does not send search terms to an external search provider or a Project search API.
+The main website (`wolfx.jp`) uses fonts available on your device. It does not use external font services or load behavioral tracking scripts, ads, or promotional iframes. Site search loads a static index and runs in your browser without sending search terms to the Project or an external search provider.
 
-The Open API documentation page automatically connects the browser to the Project's api.wolfx.jp to retrieve the WebSocket connection count and loads status charts as needed for display. These requests transmit the IP address, HTTP headers, and other ordinary request metadata.
+On the Open API documentation page, your browser automatically fetches the WebSocket connection count from the Project’s `api.wolfx.jp` and loads status charts as needed for display. These HTTPS requests, including manual refreshes, transmit your IP address, HTTP headers, and other ordinary request metadata.
 
 A direct browser connection does not necessarily constitute the Project providing its stored personal data to a third party. However, the third party may process technical information generated by the connection under its own policy and may process or retain that information outside Japan.
 
 ## 7. Cookies and Local Storage
 
-This website uses localStorage to save the theme setting as `wolfx-color-mode` and the language choice as `wolfx-locale`; language-specific pages are identified by their URLs. Search terms and results are not written to localStorage and do not persist across a page reload. This website’s code does not set cookies and does not use cookies or web beacons for advertising or behavioral tracking.
+The main website uses localStorage to save your theme as `wolfx-color-mode` and language choice as `wolfx-locale`. Each language has its own URLs. Opening a URL without a language prefix directly may take you to the page in your saved language. Search terms and results are not written to localStorage and do not persist across a page reload.
 
-SeisJS derives a station identifier from browser attributes. The identifier can link observations from the same station over time. SeisJS stores it in localStorage along with coordinates, region, and settings. Users can remove local data through their browser settings. Cloudflare or another third party may set or receive cookies or similar identifiers necessary for security or service delivery.
+The site may cache public content and its version information in localStorage when loading a page. If a site update or loading error triggers a reload, the site may temporarily save the destination path and page state in sessionStorage. You can clear local data in your browser settings.
+
+The main website’s code does not set cookies or use cookies or web beacons for advertising or behavioral tracking. Cloudflare and other third parties may set or receive cookies or similar identifiers needed for security or service delivery.
 
 ## 8. Additional Information About SeisJS
 
-In addition to this Policy, the [SeisJS Privacy Notice](https://seis.wolfx.jp/PrivatePolicy/en_US) applies to SeisJS. Please refer to that notice for information on data handling specific to SeisJS.
+SeisJS processes sensor readings on your device. Once measurement starts, it sends calculated measurements, authentication data, the station’s privacy setting, and related information to the Project over an encrypted WebSocket connection. Authentication uses a station identifier generated on your device from browser attributes.
+
+- **In public mode**, SeisJS also sends available coordinates and place names. Third parties can obtain the station UUID, region, latitude and longitude, measurements, update times, and other fields through the [public API](/en/docs/seisjs-api).
+- **With Private Station enabled**, the v32 client makes no new geolocation, place-name, or GeoIP requests and omits the actual place name and coordinates from uploads. It still sends measurements, authentication data, and part of the station UUID. The server can still see your IP address, and observations may be linked to earlier public reports. Switching modes cannot recall information already sent.
+
+The server determines which data appears in the public API. If you switch back to public mode, SeisJS may again use saved location data for place-name lookups and include it in station uploads.
+
+SeisJS stores the identifier, coordinates, region, language, and privacy setting in localStorage without automatic expiry. If saving the private setting fails, it tries sessionStorage. Place-name and GeoIP cache entries expire after seven days but may remain on the device until refreshed or cleared.
+
+You can change sensor and location permissions in your device or browser settings. The [SeisJS Privacy Notice](https://seis.wolfx.jp/PrivatePolicy/en_US) supplements this Policy with further details.
 
 ## 9. Sharing and Disclosure
 
-The Project does not sell personal information. The Project may entrust information to third parties, under appropriate oversight and only to the extent necessary to provide, operate, protect, or troubleshoot the Services. The Project may also disclose information to competent authorities or other third parties where required by law, lawfully necessary to protect a person’s life, body, or property, or lawfully necessary to protect rights or service security. Entrusted processing, direct communications from a user’s browser to a third party, and a third-party provision under applicable law are handled according to their respective technical and legal relationships.
+The Project does not sell personal information. It may engage third parties under appropriate oversight to process information only as necessary to provide, operate, protect, or troubleshoot the Services. Where legal requirements are met, the Project may disclose information to authorities or other parties as necessary to comply with the law, protect people or property, safeguard rights, or keep the Services secure. See Section 6 for direct browser connections to third parties and Section 8 for public station data.
 
 ## 10. Security Measures and Security Incidents
 

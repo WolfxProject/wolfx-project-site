@@ -15,7 +15,7 @@ Stations report seismic intensity on both the Japan Meteorological Agency (JMA) 
 
 The server sends a `heartbeat` when you connect and every minute thereafter. We recommend replying with `ping`, though the reply is optional.
 
-**Usage restriction.** This API provides only SeisJS station data. Use is limited to lawful research and development. All other uses are prohibited.
+You may use SeisJS observations for lawful research, development, data analysis, and visualization, and to build and operate apps and services. No special permission from Wolfx Project is needed, including for displaying observations in public web apps or on real-time station maps.
 
 ## WebSocket Endpoint
 
@@ -30,7 +30,7 @@ wss://seisjs.wolfx.jp/all_seis
 | Field | Description |
 | --- | --- |
 | `type` | Station UUID (string) |
-| `region` | Station location (string) |
+| `region` | Station location. When the location is private, do not interpret this field as an actual place name (string) |
 | `latitude` | Station latitude. Latitude and longitude are both `0` when the location is private or the coordinates are incomplete (number) |
 | `longitude` | Station longitude (number) |
 | `version` | SeisJS version running on the station (number) |
