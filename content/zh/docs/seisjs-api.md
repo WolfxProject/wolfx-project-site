@@ -15,7 +15,7 @@ source: seisapi_zh.html
 
 服务器在连接建立时发送一次 `heartbeat`，之后每分钟发送一次。建议客户端回复 `ping`，但不作强制要求。
 
-SeisJS 观测数据可用于合法的研究、开发、数据分析、可视化及相关应用和服务的开发与运营。在面向公众的 Web 应用、实时观测地图等场景展示观测信息，无须 Wolfx Project 特别许可。
+观测数据的使用与来源标注见[服务条款](/zh/legal/terms#use-and-attribution)，测站信息的公开范围见[隐私政策](/zh/legal/privacy#seisjs)。
 
 ## WebSocket 连接地址
 
