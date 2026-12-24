@@ -15,7 +15,9 @@ Stations report seismic intensity on both the Japan Meteorological Agency (JMA) 
 
 The server sends a `heartbeat` when you connect and every minute thereafter. We recommend replying with `ping`, though the reply is optional.
 
-See the [Terms of Service](/en/legal/terms#use-and-attribution) for how to use and credit observations. The [Privacy Policy](/en/legal/privacy#seisjs) explains which station data may be public.
+You may use SeisJS observations for research, development, analysis, visualization, public display, and the operation of apps and services without individual permission from Wolfx Project. See the [Terms of Service](/en/legal/terms#use-and-attribution) for attribution requirements.
+
+The dedicated SeisJS servers managed by Wolfx Project are in Hong Kong. The [SeisJS Privacy Notice](https://seis.wolfx.jp/PrivatePolicy/en_US) explains what stations send and which data may be public.
 
 ## WebSocket Endpoint
 

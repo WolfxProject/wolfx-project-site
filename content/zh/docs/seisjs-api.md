@@ -15,7 +15,9 @@ source: seisapi_zh.html
 
 服务器在连接建立时发送一次 `heartbeat`，之后每分钟发送一次。建议客户端回复 `ping`，但不作强制要求。
 
-观测数据的使用与来源标注见[服务条款](/zh/legal/terms#use-and-attribution)，测站信息的公开范围见[隐私政策](/zh/legal/privacy#seisjs)。
+SeisJS 观测数据可用于研究、开发、分析、可视化、公开展示及相关应用和服务的运营，无须 Wolfx Project 个别授权。来源标注要求见[服务条款](/zh/legal/terms#use-and-attribution)。
+
+Wolfx Project 自管的 SeisJS 专用服务器位于香港。测站数据的上传与公开范围详见 [SeisJS 隐私说明](https://seis.wolfx.jp/PrivatePolicy/zh_CN)。
 
 ## WebSocket 连接地址
 

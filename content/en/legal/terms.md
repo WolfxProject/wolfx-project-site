@@ -6,11 +6,13 @@ layout: legal
 updated: 2026-12-24
 source: tos_en.html
 ---
-These Terms apply to the main website, public APIs, WebSocket services, SeisJS, and earthquake and tsunami information services of Wolfx Project (the “Project”). Please read and agree to these Terms before using the services. See the [Privacy Policy](/en/legal/privacy) for how the Project handles information.
+These Terms apply to the main website, public APIs, WebSocket services, and earthquake and tsunami information services of Wolfx Project (the “Project”). If a service has separate terms, those terms take precedence only for the matters they expressly cover. These Terms continue to apply to all other matters.
+
+Please read and agree to the applicable terms before using the services. See the [Privacy Policy](/en/legal/privacy) for how the Project handles information.
 
 ## [1. Use and Attribution]{#use-and-attribution}
 
-You may use the services for commercial and noncommercial purposes. No individual permission from the Project is needed to use SeisJS observations for research, development, analysis, visualization, public display, or the operation of apps and services.
+You may use the services for commercial and noncommercial purposes.
 
 When you use data supplied by the Project to provide information or services to others, **credit Wolfx Project as your data source.** A single credit in an appropriate place that users can easily find is sufficient. You need not repeat it for every item, notification, or page.
 
@@ -18,7 +20,7 @@ For information issued by agencies such as the Japan Meteorological Agency, Wolf
 
 ## [2. Redistribution of JMA EEW JSON API Data]{#eew-distribution}
 
-This section applies only to data from the Project’s **JMA Earthquake Early Warning JSON API (`jma_eew`)**, however you receive it. It does not cover other API data or SeisJS observations, even when received together.
+This section applies only to data from the Project’s **JMA Earthquake Early Warning JSON API (`jma_eew`)**, however you receive it. It does not cover other data received alongside it.
 
 Assess each feature by its purpose and who receives the data. A feature offers an independent data source if it gives others a way to obtain and reuse the data separately from your displays, notifications, or other end-user features.
 

@@ -15,7 +15,9 @@ SeisJS の観測点データは WebSocket で受信できます。配信間隔�
 
 サーバーは接続直後に `heartbeat` を送信し、その後も 1 分ごとに送信します。`ping` での応答を推奨しますが、必須ではありません。
 
-観測データの利用と出典表示については[利用規約](/legal/terms#use-and-attribution)を、観測点情報の公開範囲については[プライバシーポリシー](/legal/privacy#seisjs)をご覧ください。
+SeisJS の観測データを研究・開発、分析、可視化、一般向けの表示、アプリやサービスの運営に利用する際は、Wolfx Project の個別許諾は不要です。出典表示については[利用規約](/legal/terms#use-and-attribution)をご覧ください。
+
+Wolfx Project が管理する SeisJS 専用サーバーは香港にあります。観測点データの送信や公開範囲については、[SeisJS プライバシーに関するご案内](https://seis.wolfx.jp/PrivatePolicy/ja_JP)をご覧ください。
 
 ## WebSocket 接続アドレス
 
