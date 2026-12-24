@@ -103,13 +103,18 @@ function schemaTable(node) {
     description && typeNames.some(([, pattern]) => pattern.test(typeLabel(text(description)))))
 }
 
-function checkFields(tables, schema, values, scope) {
+function checkFields(tables, schema, values, scope, internalFields = []) {
   const expected = new Map(Object.entries(schema).flatMap(([type, names]) => names.split(' ').map(name => [name, type])))
+  for (const name of internalFields) {
+    assert(expected.has(name), `${scope}: unknown internal field ${name}`)
+    expected.delete(name)
+  }
   const actual = new Map()
   for (const row of tables.flatMap(fieldRows)) {
     // The two wire keys are both `type`. The NoN scope is explicitly named in
     // that field's description. This remains independent of the table order.
     const name = scope === 'cenc_eqlist' && row.name === 'type' && row.nested ? 'NoN.type' : row.name
+    assert(!internalFields.includes(name), `${scope}.${name}: internal field must not appear in public documentation`)
     assert(!actual.has(name), `${scope}: duplicate field ${name}`)
     assert.equal(fieldType(row.description), expected.get(name), `${scope}.${name}: JSON type`)
     assert(row.description.replace(/[（(][^（）()]*[）)][。.\s]*$/u, '').trim(), `${scope}.${name}: empty description`)
@@ -167,7 +172,7 @@ function checkOpenApi(tree, locale, examples) {
       assert.deepEqual(sockets, subscribed ? [socketOrigin + feed] : [], `${file}: matching WebSocket endpoint`)
       if (api.fields) {
         const values = subscribed ? { ...api.values, type: ['WebSocket', feed] } : api.values
-        checkFields(section.children.filter(schemaTable), api.fields, values, feed)
+        checkFields(section.children.filter(schemaTable), api.fields, values, feed, api.internalFields)
       }
       if (api.properties) {
         const tokens = identifiers(section)

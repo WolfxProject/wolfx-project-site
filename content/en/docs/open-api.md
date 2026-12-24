@@ -9,7 +9,9 @@ source: apidoc_en.html
 
 ## Wolfx Open API Usage Guidelines
 
-Earthquake data is for reference. In an emergency, follow the latest warnings and evacuation notices from the authorities. Review the [Terms of Service](/en/legal/terms) and [Privacy Policy](/en/legal/privacy) before using the API. For questions, email [contact@wolfx.jp](mailto:contact@wolfx.jp).
+Earthquake data is for reference. In an emergency, follow the latest warnings and evacuation notices from the authorities.
+
+Before using the API, review the [Terms of Service](/en/legal/terms), including the [rules on data use and redistribution](/en/legal/terms#data-redistribution), and the [Privacy Policy](/en/legal/privacy). For questions, email [contact@wolfx.jp](mailto:contact@wolfx.jp).
 
 ## WebSocket subscriptions
 

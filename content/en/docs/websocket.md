@@ -11,6 +11,8 @@ source: wsapi_en.html
 
 The server sends updated JSON whenever a feed you subscribe to changes. It sends a `heartbeat` when you connect and every minute thereafter. We recommend replying with `ping`, though the reply is optional.
 
+The [rules on data use and redistribution](/en/legal/terms#data-redistribution) in the Terms of Service also apply to data received over WebSocket.
+
 ## Reusing connections
 
 Reuse existing connections and avoid reconnecting in rapid succession. To receive updates from several sources over one connection, use the `all_eew` channel.

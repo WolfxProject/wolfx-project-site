@@ -1,6 +1,6 @@
 ---
 title: "Wolfx SeisJS API 使用指南"
-description: "SeisJS 的 WebSocket 接入方式，以及震度、烈度和地面运动观测值的单位。"
+description: "SeisJS 观测数据的使用许可、WebSocket 接入方式，以及震度、烈度和地面运动观测值的单位。"
 locale: zh
 layout: docs
 updated: 2026-12-24
@@ -15,9 +15,15 @@ source: seisapi_zh.html
 
 服务器在连接建立时发送一次 `heartbeat`，之后每分钟发送一次。建议客户端回复 `ping`，但不作强制要求。
 
-SeisJS 观测数据可用于研究、开发、分析、可视化、公开展示及相关应用和服务的运营，无须 Wolfx Project 个别授权。来源标注要求见[服务条款](/zh/legal/terms#use-and-attribution)。
-
 Wolfx Project 自管的 SeisJS 专用服务器位于香港。测站数据的上传与公开范围详见 [SeisJS 隐私说明](https://seis.wolfx.jp/PrivatePolicy/zh_CN)。
+
+## [观测数据使用许可]{#observation-data-use}
+
+SeisJS 观测数据可用于研究、开发、分析、可视化、公开展示及应用和服务的运营，无须 Wolfx Project 个别授权。集中接收数据并通过公开观测地图等持续向用户展示最新观测结果，也在许可范围内。
+
+本许可仅就上述用途中的 SeisJS 观测数据优先于[服务条款第二条](/zh/legal/terms#data-redistribution)的事先授权要求。混合使用的其他数据仍适用各自的使用条件。
+
+非公开提供或中继数据，供第三方独立运营的应用或服务用作数据源，仍须按第二条事先取得授权。禁止公开提供替代数据源的规定和[第一条的来源标注要求](/zh/legal/terms#use-and-attribution)仍然适用。
 
 ## WebSocket 连接地址
 

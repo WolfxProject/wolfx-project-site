@@ -1,4 +1,4 @@
-// Public identifiers and JSON types used by the three API guides. Update these
+// Protocol identifiers and JSON types used by the three API guides. Update these
 // with the corresponding service or a verified response when the protocol changes.
 // A trailing ? marks fields explicitly documented as optional in the type label.
 const continentalEew = {
@@ -26,6 +26,8 @@ export const httpApis = {
       array: 'WarnArea',
       boolean: 'isSea isTraining isAssumption isWarn isFinal isCancel',
     },
+    // Keep Pond in the response contract and historical samples, but out of public guides.
+    internalFields: ['Pond'],
     values: { 'WarnArea[].Type': ['予報', '警報'] },
     links: ['https://x.com/t0729_'],
     examples: 'jma_eew',

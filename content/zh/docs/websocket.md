@@ -11,6 +11,8 @@ source: wsapi_zh.html
 
 数据源更新时，服务器会推送新的 JSON。服务器在连接建立时发送一次 `heartbeat`，之后每分钟发送一次。建议客户端回复 `ping`，但不作强制要求。
 
+通过 WebSocket 接收的数据同样适用服务条款中的[数据使用与再分发规则](/zh/legal/terms#data-redistribution)。
+
 ## 连接复用
 
 尽量复用已有连接，避免重复连接同一数据源或在短时间内频繁重连。需要订阅多个数据源时，可以使用聚合频道 `all_eew`。

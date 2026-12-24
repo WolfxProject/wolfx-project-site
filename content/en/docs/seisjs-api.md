@@ -1,6 +1,6 @@
 ---
 title: "Wolfx SeisJS API reference"
-description: "SeisJS WebSocket connection details and units for seismic intensity and ground motion readings."
+description: "Terms for using SeisJS observations, WebSocket connection details, and units for seismic intensity and ground motion readings."
 locale: en
 layout: docs
 updated: 2026-12-24
@@ -15,9 +15,15 @@ Stations report seismic intensity on both the Japan Meteorological Agency (JMA) 
 
 The server sends a `heartbeat` when you connect and every minute thereafter. We recommend replying with `ping`, though the reply is optional.
 
-You may use SeisJS observations for research, development, analysis, visualization, public display, and the operation of apps and services without individual permission from Wolfx Project. See the [Terms of Service](/en/legal/terms#use-and-attribution) for attribution requirements.
-
 The dedicated SeisJS servers managed by Wolfx Project are in Hong Kong. The [SeisJS Privacy Notice](https://seis.wolfx.jp/PrivatePolicy/en_US) explains what stations send and which data may be public.
+
+## [Use of observation data]{#observation-data-use}
+
+You may use SeisJS observations for research, development, analysis, visualization, public display, and the operation of apps and services without individual permission from Wolfx Project. This includes receiving observations centrally and providing users with continuous updates, for example on a public map of station readings.
+
+This permission takes precedence over the prior permission requirement in [Section 2 of the Terms of Service](/en/legal/terms#data-redistribution) only for the uses of SeisJS observations described above. Any other data you use alongside them remains subject to its own terms.
+
+Under Section 2, you still need prior permission to supply or relay data privately for use as a data source by an independently operated third-party app or service. The ban on public substitute data sources and the [attribution requirements in Section 1](/en/legal/terms#use-and-attribution) still apply.
 
 ## WebSocket Endpoint
 

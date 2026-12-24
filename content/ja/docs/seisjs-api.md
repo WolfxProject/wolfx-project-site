@@ -1,6 +1,6 @@
 ---
 title: "Wolfx SeisJS API 利用ガイド"
-description: "SeisJS の WebSocket 接続先、震度・地震動の観測値と単位。"
+description: "SeisJS 観測データの利用条件、WebSocket 接続先、震度・地震動の観測値と単位。"
 locale: ja
 layout: docs
 updated: 2026-12-24
@@ -15,9 +15,15 @@ SeisJS の観測点データは WebSocket で受信できます。配信間隔�
 
 サーバーは接続直後に `heartbeat` を送信し、その後も 1 分ごとに送信します。`ping` での応答を推奨しますが、必須ではありません。
 
-SeisJS の観測データを研究・開発、分析、可視化、一般向けの表示、アプリやサービスの運営に利用する際は、Wolfx Project の個別許諾は不要です。出典表示については[利用規約](/legal/terms#use-and-attribution)をご覧ください。
-
 Wolfx Project が管理する SeisJS 専用サーバーは香港にあります。観測点データの送信や公開範囲については、[SeisJS プライバシーに関するご案内](https://seis.wolfx.jp/PrivatePolicy/ja_JP)をご覧ください。
+
+## [観測データの利用条件]{#observation-data-use}
+
+SeisJS の観測データは、研究・開発、分析、可視化、一般向けの表示、アプリやサービスの運営に、Wolfx Project の個別許諾なく利用できます。データを集中的に受信し、公開の観測マップなどで最新の観測値を継続的に利用者に届ける場合も同様です。
+
+この許諾は、上記の目的での SeisJS 観測データの利用に限り、[利用規約第 2 条](/legal/terms#data-redistribution)の事前許諾の要件に優先します。併用する他のデータには、それぞれの利用条件が適用されます。
+
+第三者が独立して運営するアプリやサービスのデータ源として、非公開でデータを提供・中継する場合は、引き続き第 2 条に基づく事前の許諾が必要です。代替データ源の公開禁止と[第 1 条の出典表示](/legal/terms#use-and-attribution)も引き続き適用されます。
 
 ## WebSocket 接続アドレス
 
