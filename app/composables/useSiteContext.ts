@@ -15,7 +15,7 @@ export function useSiteContext() {
   })
 
   function sitePath(path: string) {
-    return publicPath(path, displayLocale.value, route.path.startsWith('/zh/'))
+    return publicPath(path, displayLocale.value, route.path === '/zh' || route.path.startsWith('/zh/'))
   }
 
   function tr(key: string, values: Record<string, string | number> = {}) {

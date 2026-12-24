@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { WolfxLocale } from '~/types/site'
+import { unlocalize } from '~~/shared/site-routes'
 
 interface SearchEntry {
   title: string
@@ -10,7 +11,7 @@ interface SearchEntry {
   text: string
 }
 
-const { displayLocale, tr } = useSiteContext()
+const { displayLocale, sitePath, tr } = useSiteContext()
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const input = useTemplateRef<HTMLInputElement>('input')
 const trigger = useTemplateRef<HTMLButtonElement>('trigger')
@@ -62,7 +63,7 @@ const results = computed(() => {
     .filter(result => result !== undefined)
     .sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title, displayLocale.value))
     .slice(0, 12)
-    .map(result => result.entry)
+    .map(({ entry }) => ({ ...entry, path: sitePath(unlocalize(entry.path)) }))
 })
 
 const activeResultId = computed(() => activeIndex.value >= 0 ? `search-result-${activeIndex.value}` : undefined)

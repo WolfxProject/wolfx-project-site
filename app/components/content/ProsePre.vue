@@ -21,6 +21,6 @@ const caption = computed(() => props.filename || (props.language === 'text' ? un
       {{ caption }}
     </div>
     <pre><slot /></pre>
-    <CopyButton :value="code" />
+    <CopyButton :value="code.replace(/\n$/, '')" />
   </div>
 </template>

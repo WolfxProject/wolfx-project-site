@@ -5,5 +5,5 @@
     "noEmit": true,
     "types": []
   },
-  "include": ["./**/*.ts", "../worker-configuration.d.ts"]
+  "include": ["./**/*.ts"]
 }

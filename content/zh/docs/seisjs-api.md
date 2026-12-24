@@ -3,7 +3,7 @@ title: "Wolfx SeisJS API 使用指南"
 description: "SeisJS 的 WebSocket 接入方式，以及震度、烈度和地面运动观测值的单位。"
 locale: zh
 layout: docs
-updated: 2026-12-08
+updated: 2026-12-24
 source: seisapi_zh.html
 ---
 
@@ -13,7 +13,7 @@ source: seisapi_zh.html
 
 震度采用日本气象厅震度分级，烈度参考《中国地震烈度表》（GB/T 17742-2020）计算。
 
-连接建立时及之后每分钟，服务器都会发送一次 `heartbeat`。建议客户端回复 `ping`，也可以不回复。
+服务器在连接建立时发送一次 `heartbeat`，之后每分钟发送一次。建议客户端回复 `ping`，但不作强制要求。
 
 **使用限制**　本 API 仅提供 SeisJS 测站数据，限用于合法研究和开发，禁止用于其他目的。
 
@@ -31,7 +31,7 @@ wss://seisjs.wolfx.jp/all_seis
 | --- | --- |
 | `type` | 测站 UUID（字符串型） |
 | `region` | 测站所在位置（字符串型） |
-| `latitude` | 测站纬度，位置不公开或坐标不完整时，两者均为 `0`（数值型） |
+| `latitude` | 测站纬度。位置不公开或坐标不完整时，经纬度均为 `0`（数值型） |
 | `longitude` | 测站经度（数值型） |
 | `version` | 测站运行的 SeisJS 版本（数值型） |
 | `PGA` | 合成峰值地面加速度（cm/s²）（数值型） |
@@ -95,7 +95,7 @@ ping
 | --- | --- |
 | `type` | `heartbeat`（字符串型） |
 | `ver` | 服务端版本号（数值型） |
-| `id` | 本次连接的唯一 ID（字符串型） |
+| `id` | 本次连接的 ID（字符串型） |
 | `timestamp` | 发送时间的 Unix 时间戳（毫秒，数值型） |
 
 ### ping 响应（`pong`）

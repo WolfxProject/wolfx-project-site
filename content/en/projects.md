@@ -3,7 +3,7 @@ title: "Projects"
 description: "Wolfx public services, including the Open API and SeisJS, and open-source projects for earthquake and disaster information."
 locale: en
 layout: landing
-updated: 2026-12-10
+updated: 2026-12-24
 ---
 
 ::page-intro{.projects-intro}
@@ -31,7 +31,7 @@ View readings and waveforms from SeisJS stations.
 Brings earthquake early warnings, earthquake reports, and JMA tsunami information from Wolfx into Minecraft chat and on-screen titles. Supports Spigot, Paper, and Folia servers, as well as Velocity, BungeeCord, and Waterfall proxies.
 :::
 :::project-card{id="sceew" title="SCEEW" subtitle="Desktop app" href="https://github.com/TenkyuChimata/SCEEW/releases/latest" action="Download app" icon-image="/images/cards/SCEEW.webp" source-href="https://github.com/TenkyuChimata/SCEEW" source-label="Source code"}
-A Python and Qt 6 app that receives Sichuan Earthquake Agency warnings through Wolfx. It estimates local shaking intensity and S-wave arrival for a location you set. Packages are available for Windows and Linux.
+A Python and Qt 6 app that receives early warnings from the Sichuan Earthquake Administration through Wolfx. It estimates local shaking intensity and S-wave arrival time for a location you set. Packages are available for Windows and Linux.
 :::
 :::project-card{id="hoshiguard" title="HoshiGuard" subtitle="Satellite alert receiver" href="https://github.com/TenkyuChimata/HoshiGuard/blob/main/docs/deployment.md" action="Read the setup guide" icon="i-lucide-satellite-dish" source-href="https://github.com/TenkyuChimata/HoshiGuard" source-label="Source code"}
 Uses an STM32 and a u-blox MAX-M10S to receive QZSS L1S signals. A Python program on a Linux host decodes disaster and crisis management messages (DCR and DCX) and serves them as JSON over HTTP and WebSocket.

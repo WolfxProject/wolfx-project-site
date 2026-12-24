@@ -3,14 +3,20 @@ title: "Wolfx Project Terms of Service"
 description: "Terms governing use of services provided by Wolfx Project."
 locale: en
 layout: legal
-updated: 2026-11-30
+updated: 2026-12-24
 source: tos_en.html
 ---
 Wolfx Project (the “Project”) provides its main website, public APIs, WebSocket services, SeisJS, and services for distributing and displaying earthquake and tsunami information under these Terms. By using these services, you agree to these Terms. See the [Privacy Policy](/en/legal/privacy) for information handling practices.
 
-## 1. Using the Services
+## 1. Using the Services and Crediting the Data Source
 
 You may use the services for commercial or noncommercial purposes. See each service's documentation for connection methods and technical limits.
+
+If you use data supplied by Wolfx Project to publish or display information to others, send notifications, or provide related services, **you must identify Wolfx Project as the source from which you obtained the data.** Give this credit in a way that is reasonable for the medium and easy for users to find.
+
+A single credit in an appropriate place is sufficient. Examples include a website footer, an About or Help page, app settings, a project description, or a livestream description. You need not repeat the credit for each item, notification, or page.
+
+This credit identifies Wolfx Project as the provider of the data, not as the original publisher of third-party data. As set out in Section 5, third-party rights and terms of use, including any attribution requirements, continue to apply.
 
 ## 2. Redistribution of JMA EEW JSON API Data
 
@@ -50,7 +56,7 @@ In cases of the Project's ordinary negligence (excluding gross negligence), the 
 
 ## 7. Application, Updates, and Contact
 
-These Terms are governed by Japanese law. The Japanese version is authoritative; the Simplified Chinese and English versions are translations. These provisions do not limit rights that cannot lawfully be excluded, including consumer protections in your place of habitual residence.
+These Terms are governed by Japanese law. The Japanese version is authoritative. The Simplified Chinese and English versions are translations, except that the Simplified Chinese text governs any region-specific provision set out only in that version, solely within the scope of that provision. These provisions do not limit rights that cannot lawfully be excluded, including consumer protections in your place of habitual residence.
 
 These Terms apply from publication unless a separate effective date is specified. Updates and their effective dates will be published, and significant changes will be highlighted through reasonable means. Stating a revision date alone does not apply the Terms retroactively to past use.
 

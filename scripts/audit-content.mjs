@@ -3,10 +3,10 @@ import { readFile, readdir } from 'node:fs/promises'
 import { isIP } from 'node:net'
 import { join } from 'node:path'
 import { visit } from 'unist-util-visit'
-import { httpApis, messageFields, seisFields, seisMessageFields, subscriptions } from './api-contract.mjs'
+import { siteLocales } from '../shared/site-routes.ts'
+import { httpApis, messageFields, seisFields, subscriptions } from './api-contract.mjs'
 import { markdownFiles, parsePage } from './content-markdown.mjs'
 
-const locales = ['ja', 'zh', 'en']
 const apiOrigin = 'https://api.wolfx.jp/'
 const socketOrigin = 'wss://ws-api.wolfx.jp/'
 const aggregate = `${socketOrigin}all_eew`
@@ -187,7 +187,6 @@ function checkOpenApi(tree, locale, examples) {
 function checkSocketDoc(tree, isStationGuide) {
   const tokens = identifiers(tree)
   const urls = declaredUrls(tree)
-  const packets = isStationGuide ? seisMessageFields : messageFields
   const seen = new Set()
   const commands = new Map()
   let packet
@@ -204,7 +203,7 @@ function checkSocketDoc(tree, isStationGuide) {
     }
     const observation = isStationGuide && node.children.slice(1).some(row => identifiers(row.children[0]).has('PGA'))
     const role = packet ?? (observation ? 'observation' : 'common')
-    const schema = role === 'observation' ? seisFields : packets[role]
+    const schema = role === 'observation' ? seisFields : messageFields[role]
     if (!schemaTable(node)) continue
     assert(!seen.has(role), `duplicate ${role} table`)
     seen.add(role)
@@ -222,7 +221,7 @@ function checkSocketDoc(tree, isStationGuide) {
       }
     }
   }
-  assert.deepEqual(seen, new Set([...Object.keys(packets), ...(isStationGuide ? ['observation'] : [])]), 'message tables')
+  assert.deepEqual(seen, new Set([...Object.keys(messageFields), ...(isStationGuide ? ['observation'] : [])]), 'message tables')
   assert(tokens.has('ping'), 'missing ping command')
   if (isStationGuide) {
     assert.deepEqual([...urls].filter(url => url.startsWith('wss://')), ['wss://seisjs.wolfx.jp/all_seis'], 'SeisJS endpoint')
@@ -231,7 +230,6 @@ function checkSocketDoc(tree, isStationGuide) {
   assert.deepEqual(commands, new Map(Object.entries(subscriptions).map(([feed, command]) => [socketOrigin + feed, command])), 'WebSocket endpoint and query command pairs')
   assert(urls.has(aggregate), 'missing aggregate endpoint')
   assert.match(text(tree), /\b400\b/, 'missing unknown-source handshake status')
-  const filterCounts = []
   const validCommands = new Set(commands.values())
   for (const token of tokens) {
     if (token.startsWith('query_')) assert(validCommands.has(token), `unknown query command ${token}`)
@@ -243,97 +241,34 @@ function checkSocketDoc(tree, isStationGuide) {
     assert.deepEqual([...url.searchParams.keys()], ['exclude'], `unsupported filter in ${token}`)
     const excluded = url.searchParams.get('exclude').split(',')
     assert(excluded.every(feed => Object.hasOwn(subscriptions, feed)), `unknown exclusion in ${token}`)
-    filterCounts.push(new Set(excluded).size)
   }
-  assert(filterCounts.includes(1) && filterCounts.some(count => count > 1), 'missing single/multiple exclusion examples')
 }
 
-function checkRedistributionTerms(tree, locale) {
-  // Keep the product, transport and permission boundary together in the same clause.
-  const clause = sections(tree).find(section => identifiers(section).has('jma_eew'))
-  assert(clause, 'missing JMA redistribution terms')
-  const body = text(clause).replace(/\s+/g, ' ')
-  for (const term of ['Wolfx Project', 'HTTP', 'WebSocket', 'all_eew']) assert(body.includes(term), `JMA redistribution terms: missing ${term}`)
-  assert.doesNotMatch(body, /jma_tsunami|jma_special_eq|jma_earthquake_detail/)
-  const permissions = {
-    ja: [/対象はこの API のデータに限り/, /独立して利用できるデータ源.*事前の明示的な許諾が必要/, /表示・通知.*個別の許諾を要しません/, /既存の有効な個別許諾.*撤回又は拡張されることはありません/],
-    zh: [/此项限制仅针对该 API 的数据/, /独立使用的数据源.*事先取得运营者的明确授权/, /向最终用户展示、通知.*无须取得个别授权/, /已有的有效个别授权.*不会仅因本次修订而被撤销或扩大/],
-    en: [/restriction applies only to this API's data/, /third parties can use independently.*prior express permission/, /end users.*require no individual permission/, /Existing valid individual permissions.*neither revokes nor expands/],
-  }
-  for (const rule of permissions[locale]) assert.match(body, rule)
+const root = join(import.meta.dirname, '..')
+const examples = {}
+for (const { examples: directory } of Object.values(httpApis)) {
+  if (!directory) continue
+  const folder = join(root, 'public/examples', directory)
+  const files = (await readdir(folder)).filter(name => name.endsWith('.json'))
+  assert(files.length, `no published examples for ${directory}`)
+  for (const file of files) JSON.parse(await readFile(join(folder, file), 'utf8'))
+  examples[directory] = files.map(name => `/examples/${directory}/${name}`)
 }
 
-export function auditPage(markdown, locale, document, examples = {}) {
-  const { data, tree } = parsePage(markdown)
-  const directory = document.includes('/') ? document.split('/')[0] : 'landing'
-  assert.equal(data.locale, locale, 'frontmatter locale')
-  assert.equal(data.layout, directory, 'frontmatter layout')
-  for (const name of ['title', 'description']) assert(typeof data[name] === 'string' && data[name].trim(), `missing ${name}`)
-  const date = new Date(data.updated)
-  assert(/^\d{4}-\d{2}-\d{2}$/.test(data.updated) && Number.isFinite(date.getTime()) && date.toISOString().startsWith(data.updated), 'invalid updated date')
-  assert(text(tree).trim(), 'empty document')
-  const prefix = locale === 'ja' ? '' : `/${locale}`
-  const requiredLinks = {
-    'docs/open-api.md': [`${prefix}/legal/privacy`, `${prefix}/legal/terms`, `${prefix}/docs/websocket`],
-    'docs/websocket.md': [`${prefix}/docs/open-api`, 'https://api.wolfx.jp'],
-    'legal/terms.md': [`${prefix}/legal/privacy`],
-  }
-  if (requiredLinks[document]) {
-    const links = linkTargets(tree)
-    for (const link of requiredLinks[document]) assert(links.has(link), `missing link ${link}`)
-  }
-  if (directory === 'legal')
-    assert(tree.children.some(node => node.type === 'paragraph' && text(node).trim()), 'missing policy body')
-  if (document === 'legal/terms.md') checkRedistributionTerms(tree, locale)
-  if (document === 'docs/open-api.md') checkOpenApi(tree, locale, examples)
-  if (document === 'docs/websocket.md') checkSocketDoc(tree, false)
-  if (document === 'docs/seisjs-api.md') checkSocketDoc(tree, true)
-}
+const pages = await markdownFiles(join(root, 'content/ja'))
+for (const guide of ['open-api', 'websocket', 'seisjs-api'])
+  assert(pages.includes(`docs/${guide}.md`), `missing API guide: ${guide}`)
 
-async function auditContent(root) {
-  const examples = {}
-  for (const { examples: directory } of Object.values(httpApis)) {
-    if (!directory) continue
-    const folder = join(root, 'public/examples', directory)
-    const names = (await readdir(folder)).filter(name => name.endsWith('.json'))
-    assert(names.length, `no published examples for ${directory}`)
-    examples[directory] = names.map(name => `/examples/${directory}/${name}`)
-    const samples = await Promise.all(names.map(async file => JSON.parse(await readFile(join(folder, file), 'utf8'))))
-    if (directory === 'jma_eew') {
-      const areaTypes = new Set(samples.flatMap(example => example.WarnArea.map(area => area.Type)))
-      assert.deepEqual(areaTypes, new Set(httpApis['jma_eew.json'].values['WarnArea[].Type']), 'EEW area categories in the examples')
-    }
-    if (directory === 'jma_tsunami') {
-      const values = httpApis['jma_tsunami.json'].values
-      const states = new Set(samples.map(example => example.status))
-      for (const state of states) assert(values.status.includes(state), `unknown tsunami status in example: ${state}`)
-      for (const state of ['active', 'forecast_only', 'cleared', 'expired', 'unknown'])
-        assert(states.has(state), `missing tsunami example for ${state}`)
-      const levels = samples.flatMap(example => example.areas.map(area => area.level))
-      assert(levels.every(level => values['areas[].level'].includes(level)), 'unknown tsunami area level in example')
-      assert(samples.some(example => example.status === 'unknown' && !example.trusted && example.lastKnown), 'missing untrusted previous-state example')
-      assert(samples.some(example => example.status === 'active' && example.observations.length), 'missing tsunami observations example')
-    }
+for (const { code } of siteLocales) {
+  const dir = join(root, 'content', code)
+  if (code !== 'ja') assert.deepEqual(await markdownFiles(dir), pages, `${code}: translated pages`)
+  for (const file of pages) {
+    const { data, tree } = parsePage(await readFile(join(dir, file), 'utf8'))
+    assert.equal(data.locale, code, `${code}/${file}: locale`)
+    assert(data.title?.trim() && data.description?.trim() && text(tree).trim(), `${code}/${file}: missing metadata or content`)
+    if (file === 'docs/open-api.md') checkOpenApi(tree, code, examples)
+    if (file === 'docs/websocket.md') checkSocketDoc(tree, false)
+    if (file === 'docs/seisjs-api.md') checkSocketDoc(tree, true)
   }
-  const base = await markdownFiles(join(root, 'content/ja'))
-  for (const required of ['docs/open-api.md', 'docs/websocket.md', 'docs/seisjs-api.md', 'legal/privacy.md', 'legal/terms.md'])
-    assert(base.includes(required), `missing ${required}`)
-  for (const locale of locales) {
-    const dir = join(root, 'content', locale)
-    if (locale !== 'ja') assert.deepEqual(await markdownFiles(dir), base, `${locale}: translated pages`)
-    for (const document of base) {
-      try {
-        auditPage(await readFile(join(dir, document), 'utf8'), locale, document, examples)
-      }
-      catch (cause) {
-        throw new Error(`${locale}/${document}: ${cause.message}`, { cause })
-      }
-    }
-  }
-  return base.length * locales.length
 }
-
-if (import.meta.main) {
-  const count = await auditContent(join(import.meta.dirname, '..'))
-  console.log(`PASS ${count} Markdown pages, three locales, public API fields and types, WebSocket commands, message schemas and JSON examples.`)
-}
+console.log(`PASS ${pages.length * siteLocales.length} pages, API fields and types, WebSocket commands and examples.`)

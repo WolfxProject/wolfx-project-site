@@ -29,7 +29,13 @@ pnpm test:e2e
 pnpm cf:dry-run
 ```
 
-`pnpm content:audit` で各言語の文書と公開 API の仕様を照合できます。`pnpm generate` は検索索引を含む静的サイトを `.output/public` に生成します。ブラウザーテストと Wrangler のドライランも同じ生成物を使います。Playwright のブラウザーは初回に `pnpm exec playwright install chromium firefox webkit` で用意してください。
+`pnpm typecheck` は Wrangler の型定義を生成し、Nuxt と Worker の型を検査します。生成された `worker/worker-configuration.d.ts` は Git の管理対象外です。
+
+`pnpm content:audit` は各言語のページ構成や API のフィールド名、型、WebSocket の接続先とクエリコマンドなどをオフラインで照合します。規約の文言や地域ごとの適用範囲は、三言語の原稿を読み比べて確認してください。
+
+`pnpm generate` は検索索引を更新し、静的サイトを `.output/public` に生成します。`pnpm check` は生成物のリンク、言語別 URL、サイトマップ、検索索引などを検査します。
+
+初回は `pnpm test:e2e` の前に `pnpm exec playwright install chromium` を実行してください。Chromium で言語切り替え、検索、モバイルメニュー、WolfxMC の状態表示とアドレスのコピーを確認します。`pnpm cf:dry-run` は Worker のエラー処理をテストし、デプロイせずにパッケージを作成します。
 
 配信の検証では、生成後に `pnpm cf:dev` を起動し、別のターミナルで `pnpm cf:test` を実行します。Nginx は [配信用設定](./deploy/nginx-cache.conf) を使ってローカルのポート 8790 で起動し、`pnpm nginx:test` を実行します。
 

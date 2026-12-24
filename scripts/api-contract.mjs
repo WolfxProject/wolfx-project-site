@@ -12,8 +12,8 @@ const nationalEew = {
 }
 
 export const subscriptions = {
-  sc_eew: 'query_sceew', jma_eew: 'query_jmaeew', fj_eew: 'query_fjeew', cq_eew: 'query_cqeew', cenc_eew: 'query_cenceew',
-  cenc_eqlist: 'query_cenceqlist', jma_eqlist: 'query_jmaeqlist', jma_tsunami: 'query_jmatsunami', jma_special_eq: 'query_jmaspecialeq',
+  jma_eew: 'query_jmaeew', cenc_eew: 'query_cenceew', sc_eew: 'query_sceew', cq_eew: 'query_cqeew', fj_eew: 'query_fjeew',
+  jma_eqlist: 'query_jmaeqlist', cenc_eqlist: 'query_cenceqlist', jma_tsunami: 'query_jmatsunami', jma_special_eq: 'query_jmaspecialeq',
 }
 
 // JMA detailed-product definitions were reviewed against jma_seismic's public
@@ -21,7 +21,7 @@ export const subscriptions = {
 export const httpApis = {
   'jma_eew.json': {
     fields: {
-      string: 'type Title CodeType Issue.Source Issue.Status EventID AnnouncedTime OriginTime Hypocenter MaxIntensity Accuracy.Epicenter Accuracy.Depth Accuracy.Magnitude MaxIntChange.String MaxIntChange.Reason WarnArea[].Chiiki WarnArea[].Shindo1 WarnArea[].Shindo2 WarnArea[].Time WarnArea[].Type WarnArea[].Arrive OriginalText',
+      string: 'type Title CodeType Issue.Source Issue.Status EventID AnnouncedTime OriginTime Hypocenter MaxIntensity Accuracy.Epicenter Accuracy.Depth Accuracy.Magnitude MaxIntChange.String MaxIntChange.Reason WarnArea[].Chiiki WarnArea[].Shindo1 WarnArea[].Shindo2 WarnArea[].Time WarnArea[].Type WarnArea[].Arrive OriginalText Pond',
       number: 'Serial Latitude Longitude Magnitude Magunitude Depth',
       array: 'WarnArea',
       boolean: 'isSea isTraining isAssumption isWarn isFinal isCancel',
@@ -39,8 +39,8 @@ export const httpApis = {
       'object[]': 'events events[].hypocenters events[].reports',
       'string': 'events[].eventId events[].status events[].completeness events[].reports[].id events[].reports[].product events[].reports[].status md5',
       'number/null': 'events[].hypocenters[].latitude events[].hypocenters[].longitude events[].hypocenters[].depth',
-      'string/null': 'events[].reports[].time events[].reports[].issuedAt events[].reports[].targetTime',
-      'string/null?': 'events[].reports[].originTime events[].reports[].arrivalTime',
+      'string/null': 'events[].reports[].time',
+      'string/null?': 'events[].reports[].issuedAt events[].reports[].targetTime events[].reports[].originTime events[].reports[].arrivalTime',
       'integer?': 'events[].reports[].hypocenter',
       'number/null?': 'events[].reports[].magnitude',
       'string?': 'events[].reports[].magnitudeType events[].reports[].magnitudeText events[].reports[].magnitudeCondition events[].reports[].observation.maxIntensity events[].reports[].observation.maxLongPeriod events[].reports[].text',
@@ -60,14 +60,14 @@ export const httpApis = {
   },
   'jma_tsunami.json': {
     fields: {
-      'string': 'type status reason areas[].level areas[].kind areas[].previousKind md5',
+      'string': 'type status reason areas[].level areas[].kind md5',
       'boolean': 'trusted',
       'string/null': 'validUntil',
       'object/null': 'report',
       'object[]': 'areas observations',
       'object?': 'areas[].firstWave areas[].maxWave lastKnown comments',
       'object[]?': 'areas[].stations observations[].observed observations[].estimated',
-      'string?': 'text',
+      'string?': 'areas[].previousKind text',
     },
     values: {
       'status': ['uninitialized', 'unknown', 'active', 'forecast_only', 'cleared', 'expired', 'none_reported'],
@@ -97,18 +97,26 @@ export const httpApis = {
     fields: { string: 'type NoN.type EventID ReportTime time location placeName magnitude depth latitude longitude intensity md5', object: 'No(1~50)' },
     values: { 'NoN.type': ['automatic', 'reviewed'] },
   },
-  'sc_eew.json': { fields: { 'string': continentalEew.string, 'number': `${continentalEew.number} ID Magunitude MaxIntensity`, 'number/null': 'Depth' } },
   'cenc_eew.json': { fields: nationalEew },
-  'fj_eew.json': { fields: { string: continentalEew.string, number: `${continentalEew.number} ID Magunitude`, boolean: 'isFinal' } },
+  'sc_eew.json': { fields: { 'string': continentalEew.string, 'number': `${continentalEew.number} ID Magunitude MaxIntensity`, 'number/null': 'Depth' } },
   'cq_eew.json': { fields: nationalEew },
+  'fj_eew.json': { fields: { 'string': continentalEew.string, 'number': `${continentalEew.number} ID Magunitude`, 'boolean?': 'isFinal' } },
   'cwa_eew.json': {
     locales: ['zh'],
     fields: { number: 'ID ReportNum Latitude Longitude Magnitude Magunitude Depth', string: 'ReportTime OriginTime HypoCenter MaxIntensity' },
   },
   'weather_rank.json': { fields: { 'object': 'YYYYMMDDHH00', 'object[]': 'tempRank rainRank windSRank', 'string': 'md5' }, properties: ['province', 'city', 'value'] },
-  'geoip': { fields: { string: 'ip country_code country_name country_name_zh province_code province_name province_name_zh city city_zh', number: 'latitude longitude' }, parameters: { ip: 'address' } },
-  'ntp.json': { fields: { string: 'JST CST str', number: 'int timestamp' } },
+  'geoip': {
+    fields: {
+      'string': 'ip',
+      'string/null': 'country_code country_name country_name_zh province_code province_name province_name_zh city city_zh',
+      'number/null': 'latitude longitude',
+      'string?': 'error',
+    },
+    parameters: { ip: 'address' },
+  },
   'ip': {},
+  'ntp.json': { fields: { object: 'JST CST', string: 'JST.str CST.str', number: 'JST.int CST.int timestamp' } },
   'img': { parameters: { return: ['img', 'json'] } },
 }
 
@@ -121,11 +129,6 @@ export const seisFields = {
 }
 export const messageFields = {
   common: { string: 'type' },
-  heartbeat: { string: 'type id timestamp', number: 'ver' },
-  pong: { string: 'type timestamp' },
-}
-export const seisMessageFields = {
-  common: messageFields.common,
   heartbeat: { string: 'type id', number: 'ver timestamp' },
   pong: { string: 'type', number: 'timestamp' },
 }

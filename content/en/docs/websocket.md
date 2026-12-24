@@ -3,7 +3,7 @@ title: "Wolfx WebSocket API"
 description: "Subscribe to earthquake and tsunami feeds, filter the all_eew stream, and request cached JSON using text commands."
 locale: en
 layout: docs
-updated: 2026-11-25
+updated: 2026-12-24
 source: wsapi_en.html
 ---
 
@@ -25,6 +25,9 @@ The optional `exclude` query parameter takes a comma-separated list of feeds to 
 
 ```text
 wss://ws-api.wolfx.jp/all_eew?exclude=cenc_eew
+```
+
+```text
 wss://ws-api.wolfx.jp/all_eew?exclude=sc_eew,fj_eew,cq_eew
 ```
 
@@ -38,15 +41,15 @@ Connect to an individual feed below to receive its updates. To retrieve its cach
 
 | Source | Subscription endpoint | Query command |
 | --- | --- | --- |
-| Sichuan earthquake early warnings | `wss://ws-api.wolfx.jp/sc_eew` | `query_sceew` |
-| Japan Meteorological Agency (JMA) Earthquake Early Warnings | `wss://ws-api.wolfx.jp/jma_eew` | `query_jmaeew` |
-| Fujian earthquake early warnings | `wss://ws-api.wolfx.jp/fj_eew` | `query_fjeew` |
-| Chongqing earthquake early warnings | `wss://ws-api.wolfx.jp/cq_eew` | `query_cqeew` |
-| China Earthquake Networks Center (CENC) earthquake early warnings | `wss://ws-api.wolfx.jp/cenc_eew` | `query_cenceew` |
-| CENC earthquake information | `wss://ws-api.wolfx.jp/cenc_eqlist` | `query_cenceqlist` |
-| JMA earthquake information | `wss://ws-api.wolfx.jp/jma_eqlist` | `query_jmaeqlist` |
-| JMA tsunami information | `wss://ws-api.wolfx.jp/jma_tsunami` | `query_jmatsunami` |
-| JMA Nankai Trough and Hokkaido/Sanriku information | `wss://ws-api.wolfx.jp/jma_special_eq` | `query_jmaspecialeq` |
+| JMA Earthquake Early Warnings | `wss://ws-api.wolfx.jp/jma_eew` | `query_jmaeew` |
+| CEA Earthquake Early Warnings | `wss://ws-api.wolfx.jp/cenc_eew` | `query_cenceew` |
+| Sichuan Earthquake Early Warnings | `wss://ws-api.wolfx.jp/sc_eew` | `query_sceew` |
+| Chongqing Earthquake Early Warnings | `wss://ws-api.wolfx.jp/cq_eew` | `query_cqeew` |
+| Fujian Earthquake Early Warnings | `wss://ws-api.wolfx.jp/fj_eew` | `query_fjeew` |
+| JMA Earthquake Information | `wss://ws-api.wolfx.jp/jma_eqlist` | `query_jmaeqlist` |
+| CENC Earthquake Information | `wss://ws-api.wolfx.jp/cenc_eqlist` | `query_cenceqlist` |
+| JMA Tsunami Information | `wss://ws-api.wolfx.jp/jma_tsunami` | `query_jmatsunami` |
+| JMA Nankai Trough and Hokkaido/Sanriku Information | `wss://ws-api.wolfx.jp/jma_special_eq` | `query_jmaspecialeq` |
 
 For the JSON fields in each feed, see the [Open API reference](/en/docs/open-api) and the [API homepage](https://api.wolfx.jp).
 
@@ -70,12 +73,12 @@ ping
 | --- | --- |
 | `type` | `heartbeat` (string) |
 | `ver` | Server version (number) |
-| `id` | UUID for this connection (string) |
-| `timestamp` | Time the message was sent, in milliseconds (string) |
+| `id` | Connection ID (string) |
+| `timestamp` | Unix timestamp in milliseconds when the message was sent (number) |
 
 ### Reply to ping (`pong`)
 
 | Field | Description |
 | --- | --- |
 | `type` | `pong` (string) |
-| `timestamp` | Time the message was sent, in milliseconds (string) |
+| `timestamp` | Unix timestamp in milliseconds when the message was sent (number) |

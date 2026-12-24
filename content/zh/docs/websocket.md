@@ -3,13 +3,13 @@ title: "Wolfx WebSocket API 使用指南"
 description: "地震预警、地震和海啸信息的 WebSocket 订阅地址、过滤参数、查询命令和消息格式。"
 locale: zh
 layout: docs
-updated: 2026-11-25
+updated: 2026-12-24
 source: wsapi_zh.html
 ---
 
 ## WebSocket 简介
 
-数据源更新时，服务器会推送新的 JSON。连接建立时及之后每分钟，服务器都会发送一次 `heartbeat`。建议客户端回复 `ping`，也可以不回复。
+数据源更新时，服务器会推送新的 JSON。服务器在连接建立时发送一次 `heartbeat`，之后每分钟发送一次。建议客户端回复 `ping`，但不作强制要求。
 
 ## 连接复用
 
@@ -25,6 +25,9 @@ wss://ws-api.wolfx.jp/all_eew
 
 ```text
 wss://ws-api.wolfx.jp/all_eew?exclude=cenc_eew
+```
+
+```text
 wss://ws-api.wolfx.jp/all_eew?exclude=sc_eew,fj_eew,cq_eew
 ```
 
@@ -38,17 +41,17 @@ wss://ws-api.wolfx.jp/all_eew?exclude=sc_eew,fj_eew,cq_eew
 
 | 数据源 | 单独订阅地址 | 查询命令 |
 | --- | --- | --- |
-| 四川省地震局地震预警 | `wss://ws-api.wolfx.jp/sc_eew` | `query_sceew` |
 | 日本气象厅紧急地震速报 | `wss://ws-api.wolfx.jp/jma_eew` | `query_jmaeew` |
-| 福建省地震局地震预警 | `wss://ws-api.wolfx.jp/fj_eew` | `query_fjeew` |
-| 重庆市地震局地震预警 | `wss://ws-api.wolfx.jp/cq_eew` | `query_cqeew` |
 | 中国地震台网地震预警 | `wss://ws-api.wolfx.jp/cenc_eew` | `query_cenceew` |
-| 中国地震台网地震信息 | `wss://ws-api.wolfx.jp/cenc_eqlist` | `query_cenceqlist` |
+| 四川省地震局地震预警 | `wss://ws-api.wolfx.jp/sc_eew` | `query_sceew` |
+| 重庆市地震局地震预警 | `wss://ws-api.wolfx.jp/cq_eew` | `query_cqeew` |
+| 福建省地震局地震预警 | `wss://ws-api.wolfx.jp/fj_eew` | `query_fjeew` |
 | 日本气象厅地震信息 | `wss://ws-api.wolfx.jp/jma_eqlist` | `query_jmaeqlist` |
+| 中国地震台网地震信息 | `wss://ws-api.wolfx.jp/cenc_eqlist` | `query_cenceqlist` |
 | 日本气象厅海啸信息 | `wss://ws-api.wolfx.jp/jma_tsunami` | `query_jmatsunami` |
 | 日本气象厅南海海槽及北海道、三陆近海相关信息 | `wss://ws-api.wolfx.jp/jma_special_eq` | `query_jmaspecialeq` |
 
-各数据源的 JSON 字段见 [Open API 文档](/zh/docs/open-api)和 [API 首页](https://api.wolfx.jp)。
+各数据源的 JSON 字段见 [Open API 使用指南](/zh/docs/open-api)和 [API 首页](https://api.wolfx.jp)。
 
 连接检测命令
 
@@ -64,18 +67,18 @@ ping
 | --- | --- |
 | `type` | 数据类型或数据来源（字符串型） |
 
-### 心跳消息 (`heartbeat`)
+### 心跳消息（`heartbeat`）
 
 | 字段 | 说明 |
 | --- | --- |
 | `type` | `heartbeat`（字符串型） |
 | `ver` | 服务端版本号（数值型） |
-| `id` | 本次连接的 UUID（字符串型） |
-| `timestamp` | 发送时间戳（毫秒，字符串型） |
+| `id` | 本次连接的 ID（字符串型） |
+| `timestamp` | 发送时间的 Unix 时间戳（毫秒，数值型） |
 
-### ping 响应 (`pong`)
+### ping 响应（`pong`）
 
 | 字段 | 说明 |
 | --- | --- |
 | `type` | `pong`（字符串型） |
-| `timestamp` | 发送时间戳（毫秒，字符串型） |
+| `timestamp` | 发送时间的 Unix 时间戳（毫秒，数值型） |

@@ -3,13 +3,13 @@ title: "Wolfx WebSocket API 利用ガイド"
 description: "地震・津波情報の WebSocket 接続先、all_eew の除外設定、クエリコマンドと受信メッセージの形式。"
 locale: ja
 layout: docs
-updated: 2026-11-25
+updated: 2026-12-24
 source: wsapi.html
 ---
 
 ## WebSocket の概要
 
-購読中のデータが更新されると、サーバーから新しい JSON が届きます。接続直後と以降 1 分ごとに `heartbeat` が届きます。`ping` の返信を推奨しますが、必須ではありません。
+購読中のデータが更新されると、サーバーから新しい JSON が届きます。サーバーは接続直後に `heartbeat` を送信し、その後も 1 分ごとに送信します。`ping` での応答を推奨しますが、必須ではありません。
 
 ## 接続の再利用
 
@@ -25,6 +25,9 @@ wss://ws-api.wolfx.jp/all_eew
 
 ```text
 wss://ws-api.wolfx.jp/all_eew?exclude=cenc_eew
+```
+
+```text
 wss://ws-api.wolfx.jp/all_eew?exclude=sc_eew,fj_eew,cq_eew
 ```
 
@@ -38,17 +41,17 @@ wss://ws-api.wolfx.jp/all_eew?exclude=sc_eew,fj_eew,cq_eew
 
 | データ源 | 個別の接続先 | クエリコマンド |
 | --- | --- | --- |
-| 四川省地震局の地震早期警報 | `wss://ws-api.wolfx.jp/sc_eew` | `query_sceew` |
 | 気象庁の緊急地震速報 | `wss://ws-api.wolfx.jp/jma_eew` | `query_jmaeew` |
-| 福建省地震局の地震早期警報 | `wss://ws-api.wolfx.jp/fj_eew` | `query_fjeew` |
-| 重慶市地震局の地震早期警報 | `wss://ws-api.wolfx.jp/cq_eew` | `query_cqeew` |
-| 中国地震台網の地震早期警報 | `wss://ws-api.wolfx.jp/cenc_eew` | `query_cenceew` |
-| 中国地震台網の地震情報 | `wss://ws-api.wolfx.jp/cenc_eqlist` | `query_cenceqlist` |
+| 中国地震台網の緊急地震速報 | `wss://ws-api.wolfx.jp/cenc_eew` | `query_cenceew` |
+| 四川省地震局の緊急地震速報 | `wss://ws-api.wolfx.jp/sc_eew` | `query_sceew` |
+| 重慶市地震局の緊急地震速報 | `wss://ws-api.wolfx.jp/cq_eew` | `query_cqeew` |
+| 福建省地震局の緊急地震速報 | `wss://ws-api.wolfx.jp/fj_eew` | `query_fjeew` |
 | 気象庁の地震情報 | `wss://ws-api.wolfx.jp/jma_eqlist` | `query_jmaeqlist` |
+| 中国地震台網の地震情報 | `wss://ws-api.wolfx.jp/cenc_eqlist` | `query_cenceqlist` |
 | 気象庁の津波情報 | `wss://ws-api.wolfx.jp/jma_tsunami` | `query_jmatsunami` |
 | 気象庁の南海トラフ・北海道・三陸沖関連情報 | `wss://ws-api.wolfx.jp/jma_special_eq` | `query_jmaspecialeq` |
 
-配信される JSON の各フィールドについては [Open API ドキュメント](/docs/open-api) または [API トップページ](https://api.wolfx.jp) をご覧ください。
+配信される JSON の各フィールドについては [Open API 利用ガイド](/docs/open-api)または [API トップページ](https://api.wolfx.jp)をご覧ください。
 
 接続確認用のコマンド
 
@@ -64,18 +67,18 @@ ping
 | --- | --- |
 | `type` | データの種類または配信元（文字列型） |
 
-### ハートビート (`heartbeat`)
+### ハートビート（`heartbeat`）
 
 | フィールド | 説明 |
 | --- | --- |
 | `type` | `heartbeat`（文字列型） |
 | `ver` | サーバーのバージョン（数値型） |
-| `id` | 接続ごとの UUID（文字列型） |
-| `timestamp` | 送信時刻のタイムスタンプ（ミリ秒、文字列型） |
+| `id` | 接続ごとの ID（文字列型） |
+| `timestamp` | 送信時刻の Unix タイムスタンプ（ミリ秒、数値型） |
 
-### ping への応答 (`pong`)
+### ping への応答（`pong`）
 
 | フィールド | 説明 |
 | --- | --- |
 | `type` | `pong`（文字列型） |
-| `timestamp` | 送信時刻のタイムスタンプ（ミリ秒、文字列型） |
+| `timestamp` | 送信時刻の Unix タイムスタンプ（ミリ秒、数値型） |
