@@ -20,15 +20,27 @@ For information issued by agencies such as the Japan Meteorological Agency, Wolf
 
 ## [2. Redistribution of JMA EEW JSON API Data]{#eew-distribution}
 
-This section applies only to data from the Project’s **JMA Earthquake Early Warning JSON API (`jma_eew`)**, however you receive it. It does not cover other data received alongside it.
+This section applies only to data from the Project’s **JMA Earthquake Early Warning JSON API (`jma_eew`)**, however you receive it. Data from other sources remains outside its scope even when combined with this feed.
 
-Assess each feature by its purpose and who receives the data. A feature offers an independent data source if it gives others a way to obtain and reuse the data separately from your displays, notifications, or other end-user features.
+Assess each feature separately based on what it does and whom it serves.
 
-- **No individual permission needed.** End users may obtain, process, and use the data. You may display or publish information, provide analysis, and send notifications to end users. To deliver these features in an app or service you operate, you may connect clients directly to Wolfx Project or use a server to receive, cache, and process the data centrally and distribute it to your users.
-- **Prior permission required.** You need the Project operator’s express permission before you privately supply a relay, interface, or feed to specific third parties as a data source for apps or services they operate independently.
-- **Public data feeds prohibited.** You may not offer the data to the public as an independent source through an API, WebSocket feed, mirror, or any equivalent substitute, even if access requires registration.
+- **No individual permission needed.** End users may obtain, process, and use the data themselves. Clients may connect directly to the Project’s API to cache, analyze, or display data and issue alerts locally. You may also host a service solely for yourself or your household, or process, cache, or analyze data on a server without distributing alerts to others.
 
-You may not circumvent these restrictions through minor processing or changes to the format, fields, or delivery method. Existing valid individual permissions remain in effect and take precedence over this section only within their express scope and conditions.
+  You may publish information for people to read or view in articles, images, videos, livestreams, social media posts, and similar formats. Bots on messaging or social platforms may automatically send alerts for people to read in direct messages, groups, or channels of any size. This permission to share information does not cover separate subscriptions for data reuse, machine-readable feeds, or features that effectively serve as data relays.
+
+- **Prior permission required.** Except for the uses allowed above or prohibited below, you need the Project operator’s express permission before offering a service that receives data centrally and delivers alerts to others on an ongoing or automated basis. This applies whether you operate or manage the servers or other infrastructure yourself or have someone else run them for you.
+
+  This includes using centrally received data for live alert updates on your own website or app, or for push notifications to app users. Such redistribution requires permission even if users receive only processed information, maps, or notifications and cannot access the raw data.
+
+  You also need express permission in advance to privately supply an interface, relay, or feed to specific third parties as a data source for apps or services they operate independently.
+
+- **Public data feeds prohibited.** Even if you require registration, you may not offer the public an independent data source that effectively replaces the Project’s distribution service. This includes public APIs, WebSocket feeds, and mirrors that let others obtain and reuse the data independently.
+
+The same rules apply regardless of audience size, fees, open-source status, public benefit, or funding through donations or grants. You may not circumvent these restrictions by making minor changes to the data, changing fields, formats, or protocols, or adding intermediary servers.
+
+The operator may grant express permission by email. Requiring permission does not necessarily mean a fee applies. Neither requesting nor receiving permission implies that the Project endorses your service, partners with you, or guarantees its availability.
+
+Existing valid individual permissions remain in effect and take precedence over this section only within their express scope and conditions.
 
 ## 3. Unofficial Status and Safety
 
