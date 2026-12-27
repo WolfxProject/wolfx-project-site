@@ -3,13 +3,13 @@ title: "Wolfx WebSocket API"
 description: "Subscribe to earthquake and tsunami feeds, filter the all_eew stream, and request cached JSON using text commands."
 locale: en
 layout: docs
-updated: 2026-12-24
+updated: 2026-12-27
 source: wsapi_en.html
 ---
 
 ## How updates work
 
-The server sends updated JSON whenever a feed you subscribe to changes. It sends a `heartbeat` when you connect and every minute thereafter. We recommend replying with `ping`, though the reply is optional.
+The server sends updated JSON whenever a feed you subscribe to changes. It sends a `heartbeat` when you connect and every minute thereafter. No reply is needed.
 
 The [rules on data use and redistribution](/en/legal/terms#data-redistribution) in the Terms of Service also apply to data received over WebSocket.
 
@@ -41,6 +41,8 @@ You can still request cached JSON for an excluded public source by sending its q
 
 Connect to an individual feed below to receive its updates. To retrieve its cached JSON, send the corresponding command over that connection or over `all_eew`.
 
+You can query different feeds in quick succession over the same `all_eew` connection. Request cached data as needed when you connect or reconnect, then rely on the server to push updates.
+
 | Source | Subscription endpoint | Query command |
 | --- | --- | --- |
 | JMA Earthquake Early Warnings | `wss://ws-api.wolfx.jp/jma_eew` | `query_jmaeew` |
@@ -55,11 +57,11 @@ Connect to an individual feed below to receive its updates. To retrieve its cach
 
 For the JSON fields in each feed, see the [Open API reference](/en/docs/open-api) and the [API homepage](https://api.wolfx.jp).
 
-Connection check
+## Connection checks and rate limits
 
-```text
-ping
-```
+You can send the text command `ping` to check the connection. The time between sending `ping` and receiving `pong` is the round-trip latency.
+
+The server applies separate rate limits to `ping` and data queries. It may ignore commands sent too frequently. Avoid reconnecting repeatedly after a single missed response.
 
 ## WebSocket message format
 

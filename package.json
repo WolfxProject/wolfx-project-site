@@ -53,7 +53,7 @@
     "typescript": "^6.0.3",
     "unified": "^11.0.5",
     "unist-util-visit": "^5.2.0",
-    "vue-tsc": "^3.4.4",
+    "vue-tsc": "^3.4.5",
     "wrangler": "4.177.0"
   }
 }

@@ -3,13 +3,13 @@ title: "Wolfx WebSocket API 利用ガイド"
 description: "地震・津波情報の WebSocket 接続先、all_eew の除外設定、クエリコマンドと受信メッセージの形式。"
 locale: ja
 layout: docs
-updated: 2026-12-24
+updated: 2026-12-27
 source: wsapi.html
 ---
 
 ## WebSocket の概要
 
-購読中のデータが更新されると、サーバーから新しい JSON が届きます。サーバーは接続直後に `heartbeat` を送信し、その後も 1 分ごとに送信します。`ping` での応答を推奨しますが、必須ではありません。
+購読中のデータが更新されると、サーバーから新しい JSON が届きます。サーバーは接続直後に `heartbeat` を送信し、その後も 1 分ごとに送信します。応答は不要です。
 
 WebSocket で受信したデータにも、利用規約の[データの利用と再配信](/legal/terms#data-redistribution)に関する規定が適用されます。
 
@@ -41,6 +41,8 @@ wss://ws-api.wolfx.jp/all_eew?exclude=sc_eew,fj_eew,cq_eew
 
 下表の接続先では、各データ源の更新を受け取れます。対応するコマンドをその接続先または `all_eew` に送ると、キャッシュ済みの JSON を取得できます。
 
+同じ `all_eew` 接続で、複数の異なるデータ源に対して続けてクエリを送信できます。接続時や再接続時に必要に応じてキャッシュを取得し、通常はサーバーからの配信で更新を受け取ってください。
+
 | データ源 | 個別の接続先 | クエリコマンド |
 | --- | --- | --- |
 | 気象庁の緊急地震速報 | `wss://ws-api.wolfx.jp/jma_eew` | `query_jmaeew` |
@@ -55,11 +57,11 @@ wss://ws-api.wolfx.jp/all_eew?exclude=sc_eew,fj_eew,cq_eew
 
 配信される JSON の各フィールドについては [Open API 利用ガイド](/docs/open-api)または [API トップページ](https://api.wolfx.jp)をご覧ください。
 
-接続確認用のコマンド
+## 接続確認と送信頻度の制限
 
-```text
-ping
-```
+クライアントからテキストコマンド `ping` を送信して、接続状態を確認できます。`ping` の送信から `pong` の受信までの時間が往復遅延です。
+
+`ping` とデータのクエリには、それぞれ独立した送信頻度の制限があります。送信頻度が高すぎると、コマンドが無視されることがあります。一度応答がなかっただけで再接続を繰り返さないでください。
 
 ## WebSocket メッセージの形式
 
