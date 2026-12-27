@@ -3,7 +3,7 @@ title: "Wolfx Project Terms of Service"
 description: "Terms for using Wolfx Project services and crediting data sources, including when redistribution requires prior permission and what is prohibited."
 locale: en
 layout: legal
-updated: 2026-12-24
+updated: 2026-12-27
 source: tos_en.html
 ---
 These Terms apply to the website, earthquake and tsunami information services, APIs, WebSocket feeds, and other data services of Wolfx Project (the “Project”). Special conditions expressly set out in a service’s terms or usage guide take precedence only for the matters they cover.
@@ -28,15 +28,17 @@ Assess each feature based on its actual purpose, the nature of the service, and 
 
   You may publish, display, or send information that people can read, watch, or otherwise understand directly. Repeatedly posting such content or sending automated notifications through existing publishing or communication channels does not by itself amount to running an independent distribution service.
 
+  For example, you may receive data centrally and use a bot or plugin to display information or send alerts to people within a chat or game. You need no individual permission even if alerts are the main feature and the bot or plugin also updates messages or lets users look up past reports.
+
 - **Prior permission required.** You need the Project operator’s express permission before using centrally received Project data as the basis for an independent service whose main function is to deliver ongoing or automated information updates to others.
 
-  One sign of an independent service is that you manage a dedicated interface for your users to follow updates or a system for handling their subscriptions and notifications. This requirement applies even if users receive only processed information, maps, or notifications without access to the raw data.
+  One example is running your own public disaster information website or app that uses centrally received data to deliver real-time updates to its users. This requirement applies even if users receive only processed information, maps, or notifications without access to the raw data.
 
   You also need express permission in advance to supply data, an interface, or a relay privately to a specific third party for use as a data source in an app or service they operate independently.
 
 - **No public substitute data sources.** You may not offer the public an API, mirror, or other data source that lets others independently obtain and reuse the data and effectively replaces the Project’s corresponding feed or service. This applies even if you require registration.
 
-You do not need permission just because you use a server, process data automatically, or reach a large audience. Fees, open-source status, public benefit, and funding sources such as donations do not affect the assessment.
+You do not need permission just because you use a server, process data automatically, reach a large audience, or let users manage alert subscriptions and filters. Fees, open-source status, public benefit, and funding sources such as donations do not affect the assessment.
 
 You may not circumvent these restrictions through minor edits, changes to fields, formats, or protocols, or additional intermediaries.
 
