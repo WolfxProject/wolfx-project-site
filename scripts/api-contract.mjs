@@ -122,12 +122,30 @@ export const httpApis = {
   'img': { parameters: { return: ['img', 'json'] } },
 }
 
-const peakFields = ['PGA', 'PGV', 'PGD'].flatMap(name => ['', '_EW', '_NS', '_UD'].flatMap(axis => [`${name}${axis}`, `Max_${name}${axis}`]))
+const peakFields = ['', '_EW', '_NS', '_UD'].flatMap(axis => ['PGA', 'PGV', 'PGD'].map(name => name + axis))
 export const seisFields = {
-  'string': 'type region Shindo Max_Shindo update_at create_at',
-  'number': `latitude longitude version ${peakFields.join(' ')} CalcShindo Max_CalcShindo Intensity Max_Intensity LPGM Max_LPGM Sva30 Max_Sva30`,
-  'number[]': 'error_code',
-  'boolean': 'private is_desktop High_Precision',
+  type: 'string',
+  version: 'number',
+  private: 'boolean',
+  region: 'string',
+  latitude: 'number',
+  longitude: 'number',
+  ...Object.fromEntries(peakFields.map(name => [name, 'number'])),
+  ...Object.fromEntries(peakFields.map(name => [`Max_${name}`, 'number'])),
+  Shindo: 'string',
+  Max_Shindo: 'string',
+  CalcShindo: 'number',
+  Max_CalcShindo: 'number',
+  Intensity: 'number',
+  Max_Intensity: 'number',
+  Sva30: 'number',
+  Max_Sva30: 'number',
+  LPGM: 'number',
+  Max_LPGM: 'number',
+  High_Precision: 'boolean',
+  quantized_10gal: 'boolean/null',
+  create_at: 'string',
+  update_at: 'string',
 }
 export const messageFields = {
   common: { string: 'type' },

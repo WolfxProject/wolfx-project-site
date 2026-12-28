@@ -104,7 +104,9 @@ function schemaTable(node) {
 }
 
 function checkFields(tables, schema, values, scope, internalFields = []) {
-  const expected = new Map(Object.entries(schema).flatMap(([type, names]) => names.split(' ').map(name => [name, type])))
+  const expected = scope === 'observation'
+    ? new Map(Object.entries(schema))
+    : new Map(Object.entries(schema).flatMap(([type, names]) => names.split(' ').map(name => [name, type])))
   for (const name of internalFields) {
     assert(expected.has(name), `${scope}: unknown internal field ${name}`)
     expected.delete(name)
@@ -219,6 +221,7 @@ function checkSocketDoc(tree, isStationGuide) {
     }
     const fields = checkFields([node], schema, values, role)
     if (role === 'observation') {
+      assert.deepEqual([...fields.keys()], Object.keys(seisFields), 'SeisJS measurement field order')
       assert.match(fields.get('Sva30').description.normalize('NFKC'), /(?<![\d.])5\s*%/, 'Sva30: damping ratio')
       for (const name of ['Sva30', 'Max_Sva30']) {
         const velocity = /(?:cm\s*\/\s*s|cm[\s·⋅]+s(?:⁻¹|\^[-−]1))(?![\p{N}a-zA-Z_^/⁻⁺])/u
